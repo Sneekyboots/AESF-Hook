@@ -54,24 +54,23 @@ contract DeployLocal is Script {
         vm.writeFile(string.concat("deployments/", vm.toString(block.chainid), ".json"), json);
     }
 
- function _deployHook(address create2Deployer, IPoolManager manager)
-    private
-    returns (AESFHook hook, AESFSmoothingModule smoothing)
-{
-    uint160 flags = uint160(
-        Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG | Hooks.AFTER_INITIALIZE_FLAG
-            | Hooks.AFTER_SWAP_RETURNS_DELTA_FLAG
-    );
+    function _deployHook(address create2Deployer, IPoolManager manager)
+        private
+        returns (AESFHook hook, AESFSmoothingModule smoothing)
+    {
+        uint160 flags = uint160(
+            Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG | Hooks.AFTER_INITIALIZE_FLAG
+                | Hooks.AFTER_SWAP_RETURNS_DELTA_FLAG
+        );
 
-    smoothing = new AESFSmoothingModule(manager);
+        smoothing = new AESFSmoothingModule(manager);
 
-    // Explicit addresses — avoids the "expected 0 types, got 1" encoder mismatch
-    bytes memory args = abi.encode(address(manager), address(smoothing));
+        // Explicit addresses — avoids the "expected 0 types, got 1" encoder mismatch
+        bytes memory args = abi.encode(address(manager), address(smoothing));
 
-    (address expected, bytes32 salt) =
-        HookMiner.find(create2Deployer, flags, type(AESFHook).creationCode, args);
+        (address expected, bytes32 salt) = HookMiner.find(create2Deployer, flags, type(AESFHook).creationCode, args);
 
-    hook = new AESFHook{salt: salt}(IPoolManager(address(manager)), AESFSmoothingModule(address(smoothing)));
-    require(address(hook) == expected, "hook address mismatch");
-}
+        hook = new AESFHook{salt: salt}(IPoolManager(address(manager)), AESFSmoothingModule(address(smoothing)));
+        require(address(hook) == expected, "hook address mismatch");
+    }
 }

@@ -23,7 +23,9 @@ contract AESFHookTest is Test, Deployers {
         deployFreshManagerAndRouters();
         hook = DeployAESF.deployHook(manager);
         deployMintAndApprove2Currencies();
-        (key,) = initPoolAndAddLiquidity(currency0, currency1, IHooks(address(hook)), LPFeeLibrary.DYNAMIC_FEE_FLAG, SQRT_PRICE_1_1);
+        (key,) = initPoolAndAddLiquidity(
+            currency0, currency1, IHooks(address(hook)), LPFeeLibrary.DYNAMIC_FEE_FLAG, SQRT_PRICE_1_1
+        );
     }
 
     function test_getFee_returns_both_directions() public view {
@@ -35,14 +37,17 @@ contract AESFHookTest is Test, Deployers {
     }
 
     function test_getPoolSnapshot() public view {
-        (int24 tick, int24 ema, int24 pressure, uint24 f0, uint24 f1, uint256 r0, uint256 r1) = hook.getPoolSnapshot(key);
+        (int24 tick, int24 ema, int24 pressure, uint24 f0, uint24 f1, uint256 r0, uint256 r1) =
+            hook.getPoolSnapshot(key);
         (uint24 zfo, uint24 ofz) = hook.getFee(key);
         assertEq(f0, zfo);
         assertEq(f1, ofz);
         assertEq(tick, _currentTick(key.toId()));
         assertEq(r0, 0);
         assertEq(r1, 0);
-        tick; ema; pressure;
+        tick;
+        ema;
+        pressure;
     }
 
     function test_skew_reducing_fee_lower_than_worsening_side() public {
@@ -61,7 +66,7 @@ contract AESFHookTest is Test, Deployers {
 
     function test_smoothing_module_wired_and_readable() public view {
         assertEq(hook.smoothing().hook(), address(hook));
-        (, , , , , uint256 r0, uint256 r1) = hook.getPoolSnapshot(key);
+        (,,,,, uint256 r0, uint256 r1) = hook.getPoolSnapshot(key);
         assertEq(r0, 0);
         assertEq(r1, 0);
     }
@@ -73,5 +78,4 @@ contract AESFHookTest is Test, Deployers {
     function _currentTick(PoolId poolId) internal view returns (int24 tick) {
         (, tick,,) = manager.getSlot0(poolId);
     }
-
 }

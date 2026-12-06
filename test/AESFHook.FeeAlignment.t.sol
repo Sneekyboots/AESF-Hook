@@ -16,7 +16,9 @@ contract AESFHookFeeAlignmentTest is Test, Deployers {
         deployFreshManagerAndRouters();
         hook = DeployAESF.deployHook(manager);
         deployMintAndApprove2Currencies();
-        (key,) = initPoolAndAddLiquidity(currency0, currency1, IHooks(address(hook)), LPFeeLibrary.DYNAMIC_FEE_FLAG, SQRT_PRICE_1_1);
+        (key,) = initPoolAndAddLiquidity(
+            currency0, currency1, IHooks(address(hook)), LPFeeLibrary.DYNAMIC_FEE_FLAG, SQRT_PRICE_1_1
+        );
     }
 
     function test_getFee_matches_lastSwapFee_same_block() public {
@@ -29,5 +31,4 @@ contract AESFHookFeeAlignmentTest is Test, Deployers {
         (,,,,,,,,, uint24 lastFee,,) = hook.poolStates(key.toId());
         assertEq(lastFee, quoted, "beforeSwap fee must match prior getFee on same block");
     }
-
 }

@@ -60,9 +60,13 @@ contract AESFSmoothingModule {
         return _settleEscrow(ctx.key, ctx.params, takeAmount);
     }
 
-    function dripToLps(PoolKey calldata key, int24 currentTick, int24 slowEmaTick, int24 pressure, PoolConfig calldata config)
-        external
-    {
+    function dripToLps(
+        PoolKey calldata key,
+        int24 currentTick,
+        int24 slowEmaTick,
+        int24 pressure,
+        PoolConfig calldata config
+    ) external {
         if (msg.sender != hook) revert OnlyHook();
         PoolId poolId = key.toId();
         uint256 combined = AESFFeeMath.combinedSignalBps(currentTick - slowEmaTick, pressure, config);

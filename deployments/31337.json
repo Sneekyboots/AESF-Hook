@@ -1,7 +1,7 @@
 {
   "chainId": 31337,
-  "poolManager": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-  "aesfHook": "0x6D505fd25Ea2d82D44C1FAf871A6d21062d250c4",
-  "aesfSmoothing": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+  "poolManager": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+  "aesfHook": "0x9E832325821f62AcfEd0c50cfd092952f19290c4",
+  "aesfSmoothing": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
   "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 }

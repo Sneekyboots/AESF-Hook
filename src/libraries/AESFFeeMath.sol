@@ -15,11 +15,7 @@ library AESFFeeMath {
         return norm > BPS ? BPS : norm;
     }
 
-    function combinedSignalBps(int24 skew, int24 pressure, PoolConfig memory config)
-        internal
-        pure
-        returns (uint256)
-    {
+    function combinedSignalBps(int24 skew, int24 pressure, PoolConfig memory config) internal pure returns (uint256) {
         uint256 skewNorm = skewMagnitudeBps(skew, config.skewScaleTicks);
         uint256 pressureNorm = ImpactPressure.magnitudeBps(pressure, config.pressureScaleTicks);
         return (7000 * skewNorm + 3000 * pressureNorm) / BPS;
@@ -39,11 +35,13 @@ library AESFFeeMath {
     }
 
     /// @notice Directional dynamic LP fee for one swap direction.
-    function computeFeeE6(int24 currentTick, int24 slowEmaTick, int24 pressure, bool zeroForOne, PoolConfig memory config)
-        internal
-        pure
-        returns (uint24 feeE6)
-    {
+    function computeFeeE6(
+        int24 currentTick,
+        int24 slowEmaTick,
+        int24 pressure,
+        bool zeroForOne,
+        PoolConfig memory config
+    ) internal pure returns (uint24 feeE6) {
         int24 skew = currentTick - slowEmaTick;
         uint256 combined = combinedSignalBps(skew, pressure, config);
 

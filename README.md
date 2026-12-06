@@ -2,15 +2,15 @@
 
 **Adaptive EMA Skew Hybrid Hook**  an oracle-free Uniswap v4 hook that adjusts **swap fees** from pool inventory (slow tick EMA) plus a **short-term pressure** signal. The design targets **size-independent**, **block-stable** fees and a public `getFee` API so aggregators can quote reliably.
 
-> Full research rationale: [`../projectplan.txt`](/projectplan.txt)  
-> **Status:** **Prototype v1.1**  Phases A–D implemented, **14 Foundry tests**, smoothing module + backtest/demo. **Re-deploy required** after Phase C (`AFTER_SWAP_RETURNS_DELTA`).
+> Full research rationale: [`../projectplan.txt`](../projectplan.txt)  
+> **Status:** **Prototype v1.1**  Phases A–D implemented, **14 Foundry tests**, smoothing module + backtest/demo. Phase C (`AFTER_SWAP_RETURNS_DELTA`) is included in the deployed hook.
 
 | Milestone | State |
 |-----------|--------|
 | Core hook + libraries | Done |
 | Block pressure + config validation | Done |
 | `getFee` / `getPoolSnapshot` (+ reserves) | Done |
-| Phase C smoothing (`AESFSmoothingModule`) | Done |
+| Phase C smoothing (`AESFSmoothingModule`) | Done  included in deployed hook |
 | Phase D backtest, demo, fee-alignment test | Done |
 | Foundry tests | 14 passing (`forge test`) |
 | Python backtest | [`tools/backtest/run_backtest.py`](tools/backtest/run_backtest.py) → [`docs/backtest_results.json`](docs/backtest_results.json) |
@@ -90,7 +90,7 @@ Repository structure:
 
 ![Module layout: src, libraries, interfaces, types, tests, deploy script](docs/diagrams/module-layout.svg)
 
-```
+```text
 src/
   AESFHook.sol              # BaseHook: fees, EMA/pressure, smoothing delegate
   AESFSmoothingModule.sol   # Phase C reserves + drip (separate contract for stack/gas)
@@ -121,7 +121,7 @@ script/DeployAESF.s.sol     # CREATE2 deploy with correct permission bits
 
 ## Hook permissions
 
-v4 hook **address bits** are fixed at deploy (CREATE2 mining). Phase A enables only what AESF-H needs:
+v4 hook **address bits** are fixed at deploy (CREATE2 mining). AESF-H enables only the callbacks required for its fee and smoothing behavior:
 
 ![Hook permissions: beforeSwap, afterSwap, afterInitialize on; deltas off](docs/diagrams/hook-permissions.svg)
 
@@ -272,7 +272,7 @@ function getPoolSnapshot(PoolKey calldata key) external view returns (
 |-------|-------------|--------|
 | **A  Core** | Hook, libraries, `getFee`, block cache, tests | **Done** |
 | **B  Polish** | Config validation, block pressure, gas snapshot, deploy scripts, docs | **Done** |
-| **C  Smoothing** | `AESFSmoothingModule`, escrow + `dripToLps`, `afterSwapReturnDelta` | **Done** |
+| **C  Smoothing** | `AESFSmoothingModule`, escrow + `dripToLps`, `afterSwapReturnDelta` | **Done  included in deployed hook** |
 | **D  Demo** | Foundry/Python backtests, `demo/index.html`, fee-alignment test | **Done** |
 
 Phase **C** uses `poolManager.take` on the swap’s unspecified leg plus an `afterSwap` hook delta; reserves live on the smoothing module. See [`docs/PHASE_C_AND_D.md`](docs/PHASE_C_AND_D.md).
@@ -329,20 +329,21 @@ forge test
 
 ### Local prototype (Anvil)
 
+Start Anvil in one terminal:
+
 ```bash
-anvil --block-time 1 &
+anvil --block-time 1
+```
+
+Deploy in another terminal:
+
+```bash
 forge script script/DeployLocal.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
 ```
 
-Latest addresses are written to [`deployments/31337.json`](deployments/31337.json):
+The script writes the latest deployed addresses to [`deployments/31337.json`](deployments/31337.json). Use those addresses for local testing; do not rely on addresses copied from a previous Anvil session.
 
-| Contract | Address (last local deploy) |
-|----------|----------------------------|
-| PoolManager | `0x5FbDB2315678afecb367f032d93F642f64180aa3` |
-| AESFHook | *(re-mine after v1.1  see script output)* |
-| AESFSmoothingModule | *(deployed before hook; see `DeployLocal`)* |
-
-Uses Foundry’s CREATE2 deployer (`0x4e59…`) for mined hook permissions. Override Anvil key with `ANVIL_DEFAULT_KEY` if needed.
+Uses Foundry’s CREATE2 deployer (`0x4e59…`) for mined hook permissions. Override the Anvil key with `ANVIL_DEFAULT_KEY` if needed.
 
 ### Testnet / mainnet (existing PoolManager)
 

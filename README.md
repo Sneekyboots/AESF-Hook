@@ -16,7 +16,6 @@
 | Python backtest | [`tools/backtest/run_backtest.py`](tools/backtest/run_backtest.py) → [`docs/backtest_results.json`](docs/backtest_results.json) |
 | Fee explorer UI | [`demo/index.html`](demo/index.html) |
 | Detailed Phase C/D write-up | [`docs/PHASE_C_AND_D.md`](docs/PHASE_C_AND_D.md) |
-| Local Anvil deploy | Re-run [`script/DeployLocal.s.sol`](script/DeployLocal.s.sol) (stale [`deployments/31337.json`](deployments/31337.json)) |
 
 ---
 

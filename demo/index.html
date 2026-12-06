@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AESF-H Fee Explorer (Phase D)</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+    body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.35rem; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  label { display: block; font-size: 0.85rem; margin-top: 0.65rem; color: #475569; }
+  input[type=range] { width: 100%; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .out { font-family: ui-monospace, monospace; font-size: 0.95rem; }
+  .highlight { color: #1d4ed8; font-weight: 600; }
+  p.lead { color: #475569; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <h1>AESF-H — dynamic fee explorer</h1>
+  <p class="lead">Offline mirror of <code>AESFFeeMath</code> + smoothing rules. Use for decks and integrator education; on-chain quotes use <code>getFee</code> / <code>getPoolSnapshot</code>.</p>
+
+  <div class="card">
+    <h2>Pool state</h2>
+    <div class="row">
+      <div>
+        <label>Current tick: <span id="tickVal">30</span></label>
+        <input id="tick" type="range" min="-120" max="120" value="30" />
+      </div>
+      <div>
+        <label>Slow EMA tick: <span id="emaVal">0</span></label>
+        <input id="ema" type="range" min="-120" max="120" value="0" />
+      </div>
+    </div>
+    <label>Pressure: <span id="presVal">0</span></label>
+    <input id="pressure" type="range" min="-40" max="40" value="0" />
+  </div>
+
+  <div class="card">
+    <h2>Config (defaults)</h2>
+    <div class="row">
+      <div>
+        <label>Base fee (bps × 1e2): <span id="baseVal">800</span></label>
+        <input id="base" type="range" min="300" max="2000" value="800" />
+      </div>
+      <div>
+        <label>Premium mul (bps): <span id="premVal">16000</span></label>
+        <input id="prem" type="range" min="10000" max="25000" value="16000" />
+      </div>
+    </div>
+    <label>Escrow fraction (bps): <span id="escVal">3000</span></label>
+    <input id="escrow" type="range" min="0" max="5000" value="3000" />
+  </div>
+
+  <div class="card out" id="results"></div>
+
+  <script>
+    const BPS = 10000;
+    function reduces(zfo, skew) { if (!skew) return false; return skew > 0 ? zfo : !zfo; }
+    function worsens(zfo, skew) { if (!skew) return false; return skew > 0 ? !zfo : zfo; }
+    function normMag(v, scale) { return Math.min(BPS, Math.floor(Math.abs(v) * BPS / scale)); }
+    function combined(tick, ema, pressure) {
+      const skew = tick - ema;
+      const s = normMag(skew, 60), p = normMag(pressure, 30);
+      return Math.floor((7000 * s + 3000 * p) / BPS);
+    }
+    function fee(tick, ema, pressure, zfo, base, prem) {
+      const skew = tick - ema, c = combined(tick, ema, pressure);
+      let mul = BPS;
+      if (reduces(zfo, skew)) mul = BPS - Math.floor((BPS - 7500) * c / BPS);
+      else if (worsens(zfo, skew)) mul = BPS + Math.floor((prem - BPS) * c / BPS);
+      let raw = Math.floor(base * mul / BPS);
+      return Math.max(300, Math.min(4000, raw));
+    }
+    function render() {
+      const tick = +document.getElementById('tick').value;
+      const ema = +document.getElementById('ema').value;
+      const pressure = +document.getElementById('pressure').value;
+      const base = +document.getElementById('base').value;
+      const prem = +document.getElementById('prem').value;
+      const esc = +document.getElementById('escrow').value;
+      document.getElementById('tickVal').textContent = tick;
+      document.getElementById('emaVal').textContent = ema;
+      document.getElementById('presVal').textContent = pressure;
+      document.getElementById('baseVal').textContent = base;
+      document.getElementById('premVal').textContent = prem;
+      document.getElementById('escVal').textContent = esc;
+      const zfo = fee(tick, ema, pressure, true, base, prem);
+      const ofz = fee(tick, ema, pressure, false, base, prem);
+      const skew = tick - ema, comb = combined(tick, ema, pressure);
+      const escrowNote = esc > 0 && worsens(true, skew) && comb >= 4000 && zfo > base
+        ? `Escrow would skim ~${((zfo-base)/1e4*esc/100).toFixed(2)}% of excess notional on premium ZFO swap.`
+        : 'No escrow on this state (quiet / rebalancing / signal low / escrow off).';
+      document.getElementById('results').innerHTML = `
+        <div>Skew: <span class="highlight">${skew}</span> · Combined signal: <span class="highlight">${comb}</span> bps</div>
+        <div>Fee zeroForOne (sell token0): <span class="highlight">${(zfo/1e4).toFixed(4)}%</span></div>
+        <div>Fee oneForZero (buy token0): <span class="highlight">${(ofz/1e4).toFixed(4)}%</span></div>
+        <div style="margin-top:0.75rem">${escrowNote}</div>
+      `;
+    }
+    document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>

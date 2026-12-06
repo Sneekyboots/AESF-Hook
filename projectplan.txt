@@ -1,0 +1,80 @@
+Adaptive EMA Skew Hybrid Hook (AESF-H)
+Full Research Report, Hybrid Design, Comparative Analysis & Red/Blue
+Ocean Strategy
+Prepared for Uniswap v4 Hook Development | November 2026
+1. Executive Summary
+This report synthesizes deep research on recent Uniswap Hookathon (UHI9/UHI10) winners focused on LVR, toxicity,
+and dynamic fees. It proposes a practical hybrid of the Adaptive EMA Skew concept that incorporates the strongest ideas
+from Poincaré (CUSUM trend detection) and EvenFlow (yield smoothing) while preserving extreme simplicity, full
+oracle-free operation, and aggregator compatibility.
+The pure EMA inventory-skew approach is theoretically sound but no longer novel. A hybrid version can occupy a
+high-usability niche between the complex ex-post winners (Hindsight) and production directional hooks
+(VolatilePairHook).
+2. Hybrid Design: AESF-H (Adaptive EMA + Short-term Impact + Optional
+Smoothing)
+Core Hooks Used
+• beforeSwap (OVERRIDE_FEE_FLAG) — primary fee logic
+• afterSwap — light EMA update and optional reserve accounting
+• Optional afterInitialize for seeding
+State (Minimal)
+• Slow EMA of tick (half-life 15–45 min, time-weighted)
+• Short-window impact tracker (last 3–8 blocks or ~10–30s equivalent)
+• Optional smoothing reserve balances (token0/token1)
+• Block-level fee cache for deterministic quoting
+Fee Logic
+1. Compute inventory skew = currentTick – slowEMA.
+2. Compute short-term directional pressure from recent impact.
+3. Combined signal = 0.7 × normalized(skew) + 0.3 × short-term pressure.
+4. Directional multiplier:
+• Trade that reduces |skew| → multiplier 0.65–0.85× base
+• Trade that increases |skew| → multiplier 1.3–2.2× base
+5. Clamp final fee between 0.03% and 0.40% (or user-configurable bounds).
+6. Optional: escrow 20–40% of the excess fee above base into a reserve when pressure is high; drip it back to in-range
+LPs on quiet periods (simple block-interval or volume-decay trigger, no external cron required).
+Public Interface
+getFee(PoolKey, bool zeroForOne) → uint24 (size-independent, block-stable, documented).
+3. Comparative Analysis vs Hookathon Winners
+Hook Oracle-free Complexity Toxicity Capture Friction Aggregator Fit
+Hindsight Yes High Excellent (ex-post) High (bond) Medium
+Assay No Medium Very Good Low Good
+Poincaré Yes High Good (trend) Low Good
+EvenFlow Yes Medium Good + smoothing Low-Med Good
+AESF-H (Hybrid) Yes Low Good Very Low Excellent
+4. Red Ocean / Blue Ocean Analysis
+Red Ocean (Current Competitive Space)
+The space of dynamic-fee and LVR-mitigation hooks is crowded. Dominant patterns include:
+• Volatility-scaled EWMA fees
+• Permanent directional skew (VolatilePairHook style)
+• Ex-post markout / bond mechanisms (Hindsight, Markout)
+• External oracle reference fees (Assay, Lachesis)
+• Complex trend detectors (Poincaré CUSUM)
+Competition is on technical sophistication, simulation edge, and novelty. Most designs increase complexity, gas, or
+friction. Aggregators struggle with non-deterministic or size-dependent fees. Result: high development cost, low
+production adoption beyond a few official or well-marketed hooks.
+Blue Ocean (Uncontested Space Opportunity)
+Create a new value curve focused on extreme usability rather than maximum theoretical capture:
+• Eliminate: external oracles, bonds, delayed settlement, upgradeable governance, heavy math.
+• Reduce: state size, gas overhead, parameter sensitivity.
+• Raise: predictability (public getFee), ease of integration, LP adoption speed, forkability.
+• Create: continuous inventory-rebalancing incentive that feels natural to both LPs and routers; optional lightweight
+smoothing that works without external infrastructure.
+Value proposition: “The simplest production-grade LVR-aware fee hook that aggregators can actually trust and LPs can
+understand.” Target users are professional LPs on volatile pairs who want better net returns without operational
+complexity, and routing teams that need deterministic quotes.
+5. Implementation Sketch & Demo Path
+• One-slot or two-slot storage design.
+• Conservative defaults (base 0.05–0.10%, multipliers 0.75× / 1.6×).
+• Foundry tests + simple frontend showing fee delta on skew-reducing vs skew-increasing swaps.
+• Backtest against static fee and StoikovHook baseline using historical tick data.
+• Deploy via CREATE2 with correct permission bits. Open-source under MIT.
+6. Risks & Mitigations
+• Trend lag: mitigated by short-term impact component.
+• Gaming: EMA moves with the pool; large manipulative flow still pays higher fee.
+• Under-adoption: address with clear simulation data and “better net LP returns at same range” marketing.
+• Gas: keep under ~15–20k extra gas on the hot path.
+7. Conclusion & Recommendation
+A pure EMA skew hook is no longer unique. The hybrid version (AESF-H) that adds a light short-term pressure signal and
+optional smoothing reserve sits in a practical Blue Ocean: high usability, full oracle-free design, excellent aggregator
+compatibility, and meaningful LVR reduction without the friction of the leading Hookathon winners. It is realistic to
+prototype in a weekend and test for real LP interest.
+Recommended next steps: implement the hybrid in Foundry, run controlled simulations, and prepare a public demo.

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">AESF-H module layout</title>
+  <desc id="desc">Source tree: AESFHook contract, interfaces, libraries, and tests.</desc>
+  <defs>
+    <style>
+      .dir { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .file { fill: #fff; stroke: #334155; stroke-width: 2; }
+      .main { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2.5; }
+      .libf { fill: #d1fae5; stroke: #059669; }
+      .intf { fill: #fce7f3; stroke: #be185d; }
+      .test { fill: #fef3c7; stroke: #d97706; }
+      .h { font: 700 16px system-ui,sans-serif; fill: #0f172a; }
+      .f { font: 500 13px ui-monospace,monospace; fill: #1e293b; }
+      .d { font: 600 12px system-ui,sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+  <text class="h" x="400" y="36" text-anchor="middle">AESF-H / src</text>
+  <rect class="main" x="300" y="56" width="200" height="48" rx="6"/>
+  <text class="f" x="400" y="86" text-anchor="middle">AESFHook.sol</text>
+  <rect class="dir" x="40" y="130" width="200" height="200" rx="8"/>
+  <text class="d" x="140" y="152" text-anchor="middle">interfaces/</text>
+  <rect class="intf" x="60" y="168" width="160" height="36" rx="4"/>
+  <text class="f" x="140" y="191" text-anchor="middle">IAESFHook.sol</text>
+  <rect class="dir" x="280" y="130" width="240" height="200" rx="8"/>
+  <text class="d" x="400" y="152" text-anchor="middle">libraries/</text>
+  <rect class="libf" x="300" y="168" width="200" height="32" rx="4"/>
+  <text class="f" x="400" y="189" text-anchor="middle">AESFFeeMath.sol</text>
+  <rect class="libf" x="300" y="212" width="200" height="32" rx="4"/>
+  <text class="f" x="400" y="233" text-anchor="middle">TickEMA.sol</text>
+  <rect class="libf" x="300" y="256" width="200" height="32" rx="4"/>
+  <text class="f" x="400" y="277" text-anchor="middle">ImpactPressure.sol</text>
+  <rect class="dir" x="560" y="130" width="200" height="120" rx="8"/>
+  <text class="d" x="660" y="152" text-anchor="middle">types/</text>
+  <rect class="file" x="580" y="168" width="160" height="36" rx="4"/>
+  <text class="f" x="660" y="191" text-anchor="middle">AESFTypes.sol</text>
+  <line x1="400" y1="104" x2="140" y2="130" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="400" y1="104" x2="400" y2="130" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="400" y1="104" x2="660" y2="130" stroke="#94a3b8" stroke-width="2"/>
+  <rect class="dir" x="120" y="360" width="560" height="120" rx="8"/>
+  <text class="d" x="400" y="382" text-anchor="middle">test/</text>
+  <rect class="test" x="140" y="398" width="180" height="36" rx="4"/>
+  <text class="f" x="230" y="421" text-anchor="middle">AESFHook.t.sol</text>
+  <rect class="test" x="340" y="398" width="180" height="36" rx="4"/>
+  <text class="f" x="430" y="421" text-anchor="middle">AESFFeeMath.t.sol</text>
+  <rect class="test" x="540" y="398" width="120" height="36" rx="4"/>
+  <text class="f" x="600" y="421" text-anchor="middle">…</text>
+  <text class="d" x="400" y="468" text-anchor="middle">script/DeployAESF.s.sol · CREATE2 hook mining</text>
+</svg>

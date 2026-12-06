@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 730" role="img" aria-labelledby="title desc">
+  <title id="title">AESF-H fee signal pipeline</title>
+  <desc id="desc">Tick and EMA produce skew; combined with pressure; direction chooses discount or premium; fee is clamped.</desc>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .n { fill: #f8fafc; stroke: #334155; stroke-width: 2; }
+      .in { fill: #e0e7ff; stroke: #4338ca; }
+      .op { fill: #fef9c3; stroke: #ca8a04; }
+      .out { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+      .dec { fill: #fce7f3; stroke: #db2777; }
+      .t { font: 600 14px system-ui,sans-serif; fill: #0f172a; text-anchor: middle; }
+      .ts { font: 400 11px system-ui,sans-serif; fill: #475569; text-anchor: middle; }
+      .e { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    </style>
+  </defs>
+  <rect class="in" x="40" y="30" width="160" height="56" rx="8"/>
+  <text class="t" x="120" y="58">currentTick</text>
+  <text class="ts" x="120" y="74">slot0</text>
+  <rect class="in" x="40" y="110" width="160" height="56" rx="8"/>
+  <text class="t" x="120" y="138">slowEmaTick</text>
+  <text class="ts" x="120" y="154">hook storage</text>
+  <rect class="in" x="40" y="190" width="160" height="56" rx="8"/>
+  <text class="t" x="120" y="218">pressure</text>
+  <text class="ts" x="120" y="234">short window</text>
+  <rect class="op" x="280" y="70" width="200" height="64" rx="8"/>
+  <text class="t" x="380" y="98">skew = tick − EMA</text>
+  <text class="ts" x="380" y="118">inventory signal</text>
+  <path class="e" d="M200 58 L280 95"/>
+  <path class="e" d="M200 138 L280 115"/>
+  <rect class="op" x="280" y="170" width="200" height="64" rx="8"/>
+  <text class="t" x="380" y="198">normalize skew</text>
+  <text class="ts" x="380" y="218">skewNorm ∈ [0,1]</text>
+  <path class="e" d="M380 134 L380 170"/>
+  <rect class="op" x="280" y="280" width="240" height="72" rx="8"/>
+  <text class="t" x="400" y="308">combined signal</text>
+  <text class="ts" x="400" y="328">0.7 × skewNorm + 0.3 × pressureNorm</text>
+  <path class="e" d="M200 218 L280 305"/>
+  <path class="e" d="M380 234 L380 280"/>
+  <rect class="dec" x="260" y="390" width="280" height="80" rx="8"/>
+  <text class="t" x="400" y="422">Swap reduces |skew|?</text>
+  <text class="ts" x="400" y="448">direction vs EMA (per zeroForOne)</text>
+  <path class="e" d="M400 352 L400 390"/>
+  <rect class="n" x="80" y="510" width="200" height="64" rx="8"/>
+  <text class="t" x="180" y="538">Discount path</text>
+  <text class="ts" x="180" y="558">≈ 0.65–0.85 × base</text>
+  <rect class="n" x="440" y="510" width="200" height="64" rx="8"/>
+  <text class="t" x="540" y="538">Premium path</text>
+  <text class="ts" x="540" y="558">≈ 1.3–2.2 × base</text>
+  <path class="e" d="M320 450 L180 510"/>
+  <path class="e" d="M480 450 L540 510"/>
+  <rect class="op" x="240" y="600" width="240" height="56" rx="8"/>
+  <text class="t" x="360" y="632">clamp(minFee … maxFee)</text>
+  <path class="e" d="M180 574 L300 600"/>
+  <path class="e" d="M540 574 L420 600"/>
+  <path class="e" d="M360 656 L360 668"/>
+  <rect class="out" x="200" y="668" width="320" height="48" rx="8"/>
+  <text class="t" x="360" y="698">feeE6 | OVERRIDE_FEE_FLAG</text>
+</svg>

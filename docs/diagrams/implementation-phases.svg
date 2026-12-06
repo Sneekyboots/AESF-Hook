@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" role="img" aria-labelledby="title desc">
+  <title id="title">Implementation phases</title>
+  <desc id="desc">Roadmap from core hook through smoothing and demo.</desc>
+  <defs>
+    <style>
+      .p { fill: #fff; stroke-width: 2; }
+      .a { fill: #dbeafe; stroke: #2563eb; }
+      .b { fill: #d1fae5; stroke: #059669; }
+      .c { fill: #fef3c7; stroke: #d97706; }
+      .d { fill: #ede9fe; stroke: #7c3aed; }
+      .t { font: 700 15px system-ui,sans-serif; fill: #0f172a; text-anchor: middle; }
+      .s { font: 400 11px system-ui,sans-serif; fill: #475569; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect class="p a" x="20" y="60" width="170" height="100" rx="10"/>
+  <text class="t" x="105" y="95">Phase A</text>
+  <text class="s" x="105" y="118">Core hook</text>
+  <text class="s" x="105" y="136">EMA · pressure</text>
+  <text class="s" x="105" y="154">getFee · tests</text>
+  <rect class="p b" x="210" y="60" width="170" height="100" rx="10"/>
+  <text class="t" x="295" y="95">Phase B</text>
+  <text class="s" x="295" y="118">Gas + docs</text>
+  <text class="s" x="295" y="136">Integrator guide</text>
+  <text class="s" x="295" y="154">Snapshots</text>
+  <rect class="p c" x="400" y="60" width="170" height="100" rx="10"/>
+  <text class="t" x="485" y="95">Phase C</text>
+  <text class="s" x="485" y="118">Smoothing reserve</text>
+  <text class="s" x="485" y="136">Fee escrow + drip</text>
+  <text class="s" x="485" y="154">(separate design)</text>
+  <rect class="p d" x="590" y="60" width="170" height="100" rx="10"/>
+  <text class="t" x="675" y="95">Phase D</text>
+  <text class="s" x="675" y="118">Demo UI</text>
+  <text class="s" x="675" y="136">Backtests</text>
+  <text class="s" x="675" y="154">CREATE2 deploy</text>
+  <path d="M190 110 L210 110" stroke="#94a3b8" stroke-width="2" marker-end="url(#none)"/>
+  <path d="M380 110 L400 110" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M570 110 L590 110" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="205,106 210,110 205,114" fill="#94a3b8"/>
+  <polygon points="395,106 400,110 395,114" fill="#94a3b8"/>
+  <polygon points="585,106 590,110 585,114" fill="#94a3b8"/>
+</svg>

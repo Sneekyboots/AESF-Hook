@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">AESF-H hook permissions</title>
+  <desc id="desc">Enabled v4 hook flags for phase A prototype.</desc>
+  <defs>
+    <style>
+      .on { fill: #bbf7d0; stroke: #15803d; stroke-width: 2; }
+      .off { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; }
+      .t { font: 600 13px ui-monospace,monospace; fill: #0f172a; }
+      .h { font: 700 18px system-ui,sans-serif; fill: #0f172a; }
+      .tag { font: 600 11px system-ui,sans-serif; fill: #166534; }
+      .tagoff { fill: #94a3b8; }
+    </style>
+  </defs>
+  <text class="h" x="320" y="36" text-anchor="middle">Hooks.Permissions (v1)</text>
+  <g transform="translate(40,60)">
+    <rect class="on" width="260" height="40" rx="6"/><text class="t" x="12" y="26">beforeSwap</text><text class="tag" x="200" y="26">ON · fee override</text>
+    <rect class="on" y="48" width="260" height="40" rx="6"/><text class="t" x="12" y="74">afterSwap</text><text class="tag" x="200" y="74">ON · EMA + pressure</text>
+    <rect class="on" y="96" width="260" height="40" rx="6"/><text class="t" x="12" y="122">afterInitialize</text><text class="tag" x="168" y="122">ON · seed EMA</text>
+    <rect class="off" y="144" width="260" height="40" rx="6"/><text class="t" x="12" y="170">beforeInitialize</text><text class="tag tagoff" x="210" y="170">off</text>
+    <rect class="off" y="192" width="260" height="40" rx="6"/><text class="t" x="12" y="218">liquidity hooks</text><text class="tag tagoff" x="210" y="218">all off</text>
+    <rect class="off" y="240" width="260" height="40" rx="6"/><text class="t" x="12" y="266">*ReturnDelta</text><text class="tag tagoff" x="210" y="266">all off</text>
+  </g>
+  <g transform="translate(340,80)">
+    <rect fill="#eff6ff" stroke="#3b82f6" stroke-width="2" width="260" height="200" rx="8"/>
+    <text class="h" x="130" y="36" text-anchor="middle" font-size="15">CREATE2 address bits</text>
+    <text class="t" x="20" y="72" font-size="12">Must match enabled flags at deploy.</text>
+    <text class="t" x="20" y="100" font-size="12">Pool key.fee = DYNAMIC_FEE_FLAG</text>
+    <text class="t" x="20" y="128" font-size="12">Return: feeE6 | OVERRIDE_FEE_FLAG</text>
+    <text class="t" x="20" y="156" font-size="12">BeforeSwapDelta = ZERO</text>
+    <text class="t" x="20" y="184" font-size="12">No upgrade proxy in v1</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-labelledby="title desc">
+  <title id="title">AESF-H system context</title>
+  <desc id="desc">Routers and LPs interact with PoolManager; AESFHook implements fee logic via beforeSwap and afterSwap.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box { fill: #f1f5f9; stroke: #334155; stroke-width: 2; rx: 8; }
+      .core { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2.5; }
+      .lib { fill: #ecfdf5; stroke: #059669; stroke-width: 2; }
+      .ext { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .lbl { font: 600 15px system-ui, sans-serif; fill: #0f172a; }
+      .subl { font: 400 12px system-ui, sans-serif; fill: #475569; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect class="ext" x="40" y="60" width="140" height="72"/>
+  <text class="lbl" x="110" y="92" text-anchor="middle">Router /</text>
+  <text class="lbl" x="110" y="112" text-anchor="middle">Aggregator</text>
+  <rect class="ext" x="40" y="260" width="140" height="72"/>
+  <text class="lbl" x="110" y="298" text-anchor="middle">LP / Pool</text>
+  <text class="lbl" x="110" y="318" text-anchor="middle">creator</text>
+  <rect class="core" x="360" y="150" width="200" height="100"/>
+  <text class="lbl" x="460" y="188" text-anchor="middle">PoolManager</text>
+  <text class="subl" x="460" y="210" text-anchor="middle">Uniswap v4</text>
+  <text class="subl" x="460" y="228" text-anchor="middle">swap · initialize</text>
+  <rect class="core" x="660" y="150" width="200" height="100"/>
+  <text class="lbl" x="760" y="188" text-anchor="middle">AESFHook</text>
+  <text class="subl" x="760" y="210" text-anchor="middle">dynamic LP fees</text>
+  <text class="subl" x="760" y="228" text-anchor="middle">oracle-free signals</text>
+  <rect class="lib" x="660" y="300" width="200" height="80"/>
+  <text class="lbl" x="760" y="332" text-anchor="middle">Pure libraries</text>
+  <text class="subl" x="760" y="352" text-anchor="middle">FeeMath · EMA · Impact</text>
+  <path class="edge" d="M180 96 L360 185"/>
+  <text class="subl" x="250" y="118">getFee (view)</text>
+  <path class="edge" d="M180 110 L340 200"/>
+  <text class="subl" x="230" y="155">swap</text>
+  <path class="edge" d="M180 296 L360 235"/>
+  <text class="subl" x="240" y="268">initialize</text>
+  <path class="edge" d="M560 200 L660 200"/>
+  <text class="subl" x="600" y="188">hooks</text>
+  <path class="edge" d="M760 250 L760 300"/>
+  <text class="subl" x="778" y="278">math</text>
+  <path class="edge" d="M660 175 L560 175" marker-end="url(#arrow)"/>
+  <text class="subl" x="595" y="162">slot0 / tick</text>
+</svg>

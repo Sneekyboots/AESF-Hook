@@ -1,0 +1,13 @@
+flowchart LR
+  Router[Router / Aggregator]
+  LP[LP / Pool creator]
+  PM[PoolManager]
+  H[AESFHook]
+  Lib[Pure libraries]
+
+  Router -->|getFee view| H
+  Router -->|swap| PM
+  LP -->|initialize| PM
+  PM -->|beforeSwap / afterSwap| H
+  H --> Lib
+  H -->|read tick| PM

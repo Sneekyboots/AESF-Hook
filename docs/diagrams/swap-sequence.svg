@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" role="img" aria-labelledby="title desc">
+  <title id="title">AESF-H swap sequence</title>
+  <desc id="desc">beforeSwap returns fee override; swap executes; afterSwap updates EMA and pressure.</desc>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#475569"/>
+    </marker>
+    <style>
+      .actor { fill: #dbeafe; stroke: #1e40af; stroke-width: 2; }
+      .life { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 4; }
+      .msg { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#a); }
+      .ret { stroke: #059669; stroke-width: 2; fill: none; stroke-dasharray: 5 3; marker-end: url(#a); }
+      .note { fill: #fef3c7; stroke: #d97706; stroke-width: 1.5; }
+      .lbl { font: 600 14px system-ui,sans-serif; fill: #0f172a; text-anchor: middle; }
+      .ml { font: 400 12px system-ui,sans-serif; fill: #334155; }
+    </style>
+  </defs>
+  <rect class="actor" x="60" y="24" width="120" height="44" rx="6"/>
+  <text class="lbl" x="120" y="52">PoolManager</text>
+  <line class="life" x1="120" y1="68" x2="120" y2="480"/>
+  <rect class="actor" x="360" y="24" width="120" height="44" rx="6"/>
+  <text class="lbl" x="420" y="52">AESFHook</text>
+  <line class="life" x1="420" y1="68" x2="420" y2="480"/>
+  <rect class="actor" x="660" y="24" width="120" height="44" rx="6"/>
+  <text class="lbl" x="720" y="52">slot0</text>
+  <line class="life" x1="720" y1="68" x2="720" y2="480"/>
+  <path class="msg" d="M120 100 L420 100"/>
+  <text class="ml" x="270" y="92">beforeSwap(key, params)</text>
+  <path class="msg" d="M420 140 L720 140"/>
+  <text class="ml" x="570" y="132">getSlot0 → currentTick</text>
+  <path class="ret" d="M720 175 L420 175"/>
+  <text class="ml" x="570" y="167">tick</text>
+  <path class="ret" d="M420 210 L120 210"/>
+  <text class="ml" x="270" y="202">fee | OVERRIDE, ZERO_DELTA</text>
+  <rect class="note" x="200" y="228" width="480" height="44" rx="6"/>
+  <text class="ml" x="440" y="255" text-anchor="middle">Swap executes — pool tick moves</text>
+  <path class="msg" d="M120 300 L420 300"/>
+  <text class="ml" x="270" y="292">afterSwap(key, params, delta)</text>
+  <path class="msg" d="M420 340 L720 340"/>
+  <text class="ml" x="570" y="332">getSlot0 → newTick</text>
+  <path class="ret" d="M720 375 L420 375"/>
+  <text class="ml" x="570" y="367">newTick</text>
+  <text class="ml" x="420" y="410" text-anchor="middle">TickEMA.update · ImpactPressure.record</text>
+  <text class="ml" x="420" y="432" text-anchor="middle">(optional: refresh block cache for next block)</text>
+  <path class="ret" d="M420 460 L120 460"/>
+  <text class="ml" x="270" y="452">selector, hook delta = 0</text>
+</svg>

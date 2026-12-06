@@ -2,7 +2,7 @@
 
 **Adaptive EMA Skew Hybrid Hook** — an oracle-free Uniswap v4 hook that adjusts **swap fees** from pool inventory (slow tick EMA) plus a **short-term pressure** signal. The design targets **size-independent**, **block-stable** fees and a public `getFee` API so aggregators can quote reliably.
 
-> Full research rationale: [`../projectplan.txt`](../projectplan.txt)  
+> Full research rationale: [`../projectplan.txt`](/projectplan.txt)  
 > **Status:** **Prototype v1.1** — Phases A–D implemented, **14 Foundry tests**, smoothing module + backtest/demo. **Re-deploy required** after Phase C (`AFTER_SWAP_RETURNS_DELTA`).
 
 | Milestone | State |

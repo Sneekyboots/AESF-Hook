@@ -5,7 +5,8 @@ import {Script, console2} from "forge-std/Script.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {PoolManager} from "@uniswap/v4-core/src/PoolManager.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
-import {HookMiner} from "@uniswap/v4-periphery/test/shared/HookMiner.sol";
+import {HookMiner} from "v4-hooks-public/src/utils/HookMiner.sol";
+// import {HookMiner} from "@uniswap/v4-hooks-public/src/utils/HookMiner.sol";
 import {AESFHook} from "../src/AESFHook.sol";
 import {AESFSmoothingModule} from "../src/AESFSmoothingModule.sol";
 
@@ -53,19 +54,24 @@ contract DeployLocal is Script {
         vm.writeFile(string.concat("deployments/", vm.toString(block.chainid), ".json"), json);
     }
 
-    function _deployHook(address create2Deployer, IPoolManager manager)
-        private
-        returns (AESFHook hook, AESFSmoothingModule smoothing)
-    {
-        uint160 flags = uint160(
-            Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG | Hooks.AFTER_INITIALIZE_FLAG
-                | Hooks.AFTER_SWAP_RETURNS_DELTA_FLAG
-        );
-        smoothing = new AESFSmoothingModule(manager);
-        bytes memory args = abi.encode(manager, smoothing);
-        (address expected, bytes32 salt) =
-            HookMiner.find(create2Deployer, flags, type(AESFHook).creationCode, args);
-        hook = new AESFHook{salt: salt}(manager, smoothing);
-        require(address(hook) == expected, "hook address mismatch");
-    }
+ function _deployHook(address create2Deployer, IPoolManager manager)
+    private
+    returns (AESFHook hook, AESFSmoothingModule smoothing)
+{
+    uint160 flags = uint160(
+        Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG | Hooks.AFTER_INITIALIZE_FLAG
+            | Hooks.AFTER_SWAP_RETURNS_DELTA_FLAG
+    );
+
+    smoothing = new AESFSmoothingModule(manager);
+
+    // Explicit addresses — avoids the "expected 0 types, got 1" encoder mismatch
+    bytes memory args = abi.encode(address(manager), address(smoothing));
+
+    (address expected, bytes32 salt) =
+        HookMiner.find(create2Deployer, flags, type(AESFHook).creationCode, args);
+
+    hook = new AESFHook{salt: salt}(IPoolManager(address(manager)), AESFSmoothingModule(address(smoothing)));
+    require(address(hook) == expected, "hook address mismatch");
+}
 }

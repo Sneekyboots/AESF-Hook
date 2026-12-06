@@ -1,9 +1,9 @@
 # AESF-H
 
-**Adaptive EMA Skew Hybrid Hook** — an oracle-free Uniswap v4 hook that adjusts **swap fees** from pool inventory (slow tick EMA) plus a **short-term pressure** signal. The design targets **size-independent**, **block-stable** fees and a public `getFee` API so aggregators can quote reliably.
+**Adaptive EMA Skew Hybrid Hook**  an oracle-free Uniswap v4 hook that adjusts **swap fees** from pool inventory (slow tick EMA) plus a **short-term pressure** signal. The design targets **size-independent**, **block-stable** fees and a public `getFee` API so aggregators can quote reliably.
 
 > Full research rationale: [`../projectplan.txt`](/projectplan.txt)  
-> **Status:** **Prototype v1.1** — Phases A–D implemented, **14 Foundry tests**, smoothing module + backtest/demo. **Re-deploy required** after Phase C (`AFTER_SWAP_RETURNS_DELTA`).
+> **Status:** **Prototype v1.1**  Phases A–D implemented, **14 Foundry tests**, smoothing module + backtest/demo. **Re-deploy required** after Phase C (`AFTER_SWAP_RETURNS_DELTA`).
 
 | Milestone | State |
 |-----------|--------|
@@ -47,8 +47,8 @@ AESF-H sits between heavy Hookathon designs (ex-post markout, CUSUM trend detect
 
 | Property | AESF-H intent |
 |----------|----------------|
-| Oracles | None — only `PoolManager` tick + hook storage |
-| Complexity | Low — one main contract + pure math libraries |
+| Oracles | None  only `PoolManager` tick + hook storage |
+| Complexity | Low  one main contract + pure math libraries |
 | Toxicity / LVR | Directional fees: **cheaper** trades that rebalance inventory, **dearer** trades that worsen skew |
 | Aggregators | `getFee(PoolKey)` returns **per-direction** fees that do not depend on swap size |
 | Gas (target) | ~15–20k extra on hot path |
@@ -61,11 +61,11 @@ AESF-H sits between heavy Hookathon designs (ex-post markout, CUSUM trend detect
 
 These constraints drive every architectural choice:
 
-1. **Size-independent fees** — `beforeSwap` and `getFee` never read `amountSpecified` or swap notional.
-2. **Block-stable quoting** — fees per direction are **pinned for the block** after first computation (see [Block fee cache](#block-fee-cache)).
-3. **Separation of concerns** — `AESFHook.sol` loads state and writes storage; all math lives in **pure libraries** (unit-testable and backtest-friendly).
-4. **No upgrade proxy in v1** — immutable `BaseHook` for forkability and a weekend-scale prototype (unlike production `VolatilePairHook` UUPS).
-5. **Dynamic fee pools only** — `PoolKey.fee` must use v4 `DYNAMIC_FEE_FLAG`; the hook returns `feeE6 | OVERRIDE_FEE_FLAG`.
+1. **Size-independent fees**  `beforeSwap` and `getFee` never read `amountSpecified` or swap notional.
+2. **Block-stable quoting**  fees per direction are **pinned for the block** after first computation (see [Block fee cache](#block-fee-cache)).
+3. **Separation of concerns**  `AESFHook.sol` loads state and writes storage; all math lives in **pure libraries** (unit-testable and backtest-friendly).
+4. **No upgrade proxy in v1**  immutable `BaseHook` for forkability and a weekend-scale prototype (unlike production `VolatilePairHook` UUPS).
+5. **Dynamic fee pools only**  `PoolKey.fee` must use v4 `DYNAMIC_FEE_FLAG`; the hook returns `feeE6 | OVERRIDE_FEE_FLAG`.
 
 ---
 
@@ -176,10 +176,10 @@ Fees are a function of **inventory skew** and **short-term pressure**, then **sw
 
 ### Signals
 
-1. **Skew** — `currentTick - slowEmaTick` (inventory imbalance).
-2. **Normalize** — map skew to a bounded `skewNorm` (e.g. by configurable tick scale).
-3. **Pressure** — short-window directional bias (updated in `afterSwap`, block- or swap-granularity per implementation choice).
-4. **Combined** — `0.7 × skewNorm + 0.3 × pressureNorm` (weights configurable).
+1. **Skew**  `currentTick - slowEmaTick` (inventory imbalance).
+2. **Normalize**  map skew to a bounded `skewNorm` (e.g. by configurable tick scale).
+3. **Pressure**  short-window directional bias (updated in `afterSwap`, block- or swap-granularity per implementation choice).
+4. **Combined**  `0.7 × skewNorm + 0.3 × pressureNorm` (weights configurable).
 
 ### Directional multiplier
 
@@ -201,9 +201,9 @@ Clamp to `[minFeeE6, maxFeeE6]`, return as v4 LP fee with `LPFeeLibrary.OVERRIDE
 
 ![Sequence: beforeSwap fee, swap execution, afterSwap state update](docs/diagrams/swap-sequence.svg)
 
-1. **`beforeSwap`** — Read `slot0` tick; ensure block fee cache; return cached fee for `params.zeroForOne` (or compute on cache miss).
-2. **Pool swap** — Core v4 logic runs; tick and balances change.
-3. **`afterSwap`** — Read post-trade tick; update time-weighted EMA; record impact / block pressure; optionally persist state for next block’s cache.
+1. **`beforeSwap`**  Read `slot0` tick; ensure block fee cache; return cached fee for `params.zeroForOne` (or compute on cache miss).
+2. **Pool swap**  Core v4 logic runs; tick and balances change.
+3. **`afterSwap`**  Read post-trade tick; update time-weighted EMA; record impact / block pressure; optionally persist state for next block’s cache.
 
 Hook return delta is **zero** in v1 (no fee skimming inside the hook).
 
@@ -221,7 +221,7 @@ Aggregators need **deterministic** fees that do not vary with trade size. AESF-H
 | Subsequent calls in block `B` | Return cached values only. |
 | `afterSwap` in block `B` | Updates EMA/pressure for **subsequent blocks**; cached fees in `B` stay fixed. |
 
-**Tradeoff:** intra-block state drift is ignored for quoting — intentional for router stability.
+**Tradeoff:** intra-block state drift is ignored for quoting  intentional for router stability.
 
 ---
 
@@ -271,10 +271,10 @@ function getPoolSnapshot(PoolKey calldata key) external view returns (
 
 | Phase | Deliverable | Status |
 |-------|-------------|--------|
-| **A — Core** | Hook, libraries, `getFee`, block cache, tests | **Done** |
-| **B — Polish** | Config validation, block pressure, gas snapshot, deploy scripts, docs | **Done** |
-| **C — Smoothing** | `AESFSmoothingModule`, escrow + `dripToLps`, `afterSwapReturnDelta` | **Done** |
-| **D — Demo** | Foundry/Python backtests, `demo/index.html`, fee-alignment test | **Done** |
+| **A  Core** | Hook, libraries, `getFee`, block cache, tests | **Done** |
+| **B  Polish** | Config validation, block pressure, gas snapshot, deploy scripts, docs | **Done** |
+| **C  Smoothing** | `AESFSmoothingModule`, escrow + `dripToLps`, `afterSwapReturnDelta` | **Done** |
+| **D  Demo** | Foundry/Python backtests, `demo/index.html`, fee-alignment test | **Done** |
 
 Phase **C** uses `poolManager.take` on the swap’s unspecified leg plus an `afterSwap` hook delta; reserves live on the smoothing module. See [`docs/PHASE_C_AND_D.md`](docs/PHASE_C_AND_D.md).
 
@@ -319,7 +319,7 @@ forge build
 forge test
 ```
 
-**14 tests** — fee math, pressure, smoothing reserve math, sustained-toxic backtest, hooked swaps, `getFee` alignment. Phase D: `python3 tools/backtest/run_backtest.py`.
+**14 tests**  fee math, pressure, smoothing reserve math, sustained-toxic backtest, hooked swaps, `getFee` alignment. Phase D: `python3 tools/backtest/run_backtest.py`.
 
 **Main contract:** [`src/AESFHook.sol`](src/AESFHook.sol)  
 **Libraries:** [`src/libraries/`](src/libraries/) · **Types:** [`src/types/AESFTypes.sol`](src/types/AESFTypes.sol)
@@ -340,7 +340,7 @@ Latest addresses are written to [`deployments/31337.json`](deployments/31337.jso
 | Contract | Address (last local deploy) |
 |----------|----------------------------|
 | PoolManager | `0x5FbDB2315678afecb367f032d93F642f64180aa3` |
-| AESFHook | *(re-mine after v1.1 — see script output)* |
+| AESFHook | *(re-mine after v1.1  see script output)* |
 | AESFSmoothingModule | *(deployed before hook; see `DeployLocal`)* |
 
 Uses Foundry’s CREATE2 deployer (`0x4e59…`) for mined hook permissions. Override Anvil key with `ANVIL_DEFAULT_KEY` if needed.
@@ -359,10 +359,10 @@ Hook permission bits must match `getHookPermissions()`. After deploy, initialize
 
 ## Integrator quickstart
 
-1. **Quote** — `AESFHook.getFee(poolKey)` returns `(feeZfo, feeOfz)` in v4 pips (1e6 = 100%). Fees are **size-independent** and **fixed per direction for the current block** after the first swap in that block.
-2. **Skew context** — `getPoolSnapshot(key)` exposes `currentTick`, `slowEmaTick`, and `pressure` for UI or routing logs.
-3. **Pool setup** — `key.fee` must be dynamic; hook must be `key.hooks`; first `initialize` triggers `afterInitialize` (seeds EMA).
-4. **Directional intuition** — when `tick > EMA`, selling token0 (`zeroForOne`) tends to pay the **lower** fee; buying token0 pays the **higher** fee.
+1. **Quote**  `AESFHook.getFee(poolKey)` returns `(feeZfo, feeOfz)` in v4 pips (1e6 = 100%). Fees are **size-independent** and **fixed per direction for the current block** after the first swap in that block.
+2. **Skew context**  `getPoolSnapshot(key)` exposes `currentTick`, `slowEmaTick`, and `pressure` for UI or routing logs.
+3. **Pool setup**  `key.fee` must be dynamic; hook must be `key.hooks`; first `initialize` triggers `afterInitialize` (seeds EMA).
+4. **Directional intuition**  when `tick > EMA`, selling token0 (`zeroForOne`) tends to pay the **lower** fee; buying token0 pays the **higher** fee.
 
 Example cast (local):
 

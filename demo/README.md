@@ -21,6 +21,6 @@ Open `http://localhost:8080`.
 3. **Actions → Deploy demo (GitHub Pages) → Run workflow** (or push when `demo/` changes).
 4. Open **https://sneekyboots.github.io/AESF-Hook/**
 
-Do **not** use the template **“Deploy Jekyll with GitHub Pages”** workflow — this repo is Foundry + static `demo/index.html`, not a Jekyll site.
+Do **not** add GitHub’s **Jekyll** or **Static HTML** suggested workflows — they duplicate `pages.yml` and cause *Multiple artifacts named github-pages*. Only keep **Deploy demo (GitHub Pages)** under `.github/workflows/`.
 
 On-chain quotes use `getFee` / `getPoolSnapshot` on the deployed hook.

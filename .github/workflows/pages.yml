@@ -1,6 +1,8 @@
 name: Deploy demo (GitHub Pages)
 
-# Static demo only — no Jekyll. Requires Settings → Pages → Source: GitHub Actions.
+# Static demo/ only. Settings → Pages → Source: GitHub Actions.
+# If deploy fails with "Multiple artifacts named github-pages", delete extra
+# Pages workflows (Jekyll / Static HTML templates) from this directory.
 
 on:
   push:
@@ -16,16 +18,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-deploy
+  cancel-in-progress: true
 
 jobs:
-  deploy:
-    name: Publish fee explorer
+  build:
+    name: Build Pages artifact
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,6 +36,14 @@ jobs:
         with:
           path: demo
 
+  deploy:
+    name: Publish fee explorer
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

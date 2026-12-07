@@ -30,7 +30,7 @@ make sepolia-smoke-fork            # directional fees on fork (no deploy gas)
 make sepolia-smoke-live            # broadcast demo pool + swaps
 ```
 
-**Fee explorer (Hookathon demo):** [sneekyboots.github.io/AESF-Hook](https://sneekyboots.github.io/AESF-Hook/) — **Settings → Pages → branch `gh-pages` / root** (see [`demo/README.md`](demo/README.md)).
+**Fee explorer (Hookathon demo):** [sneekyboots.github.io/AESF-Hook](https://sneekyboots.github.io/AESF-Hook/) — **Settings → Pages → GitHub Actions** (workflow `pages.yml`; see [`demo/README.md`](demo/README.md)).
 
 ---
 

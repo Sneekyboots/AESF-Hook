@@ -16,13 +16,11 @@ Open `http://localhost:8080`.
 
 ### One-time setup
 
-1. **Settings → General** — repo must be **Public** (required for free GitHub Pages on personal accounts).
-2. Push this repo so the workflow creates branch **`gh-pages`** (or run **Actions → Deploy demo → Run workflow**).
-3. **Settings → Pages** → **Build and deployment**:
-   - **Source:** Deploy from a branch
-   - **Branch:** `gh-pages` / **/(root)**
-4. Wait ~1–2 min, open **https://sneekyboots.github.io/AESF-Hook/**
+1. **Settings → General** — repo **Public** (free Pages on personal accounts).
+2. **Settings → Pages** → **Build and deployment** → **Source: GitHub Actions** (not Jekyll from repo root).
+3. **Actions → Deploy demo (GitHub Pages) → Run workflow** (or push when `demo/` changes).
+4. Open **https://sneekyboots.github.io/AESF-Hook/**
 
-If you previously set Source to “GitHub Actions” and saw `deploy-pages` **404**, switch to **branch `gh-pages`** as above — this workflow does not use `actions/deploy-pages`.
+Do **not** use the template **“Deploy Jekyll with GitHub Pages”** workflow — this repo is Foundry + static `demo/index.html`, not a Jekyll site.
 
 On-chain quotes use `getFee` / `getPoolSnapshot` on the deployed hook.

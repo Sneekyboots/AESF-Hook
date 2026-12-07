@@ -1,6 +1,6 @@
 # AESF-H
 
-**Adaptive EMA Skew Hybrid** — a Uniswap **v4 hook** that sets **directional swap fees** from on-pool signals only (slow tick **EMA** + short **pressure**). No price oracle.
+**Adaptive EMA Skew Hybrid**  a Uniswap **v4 hook** that sets **directional swap fees** from on-pool signals only (slow tick **EMA** + short **pressure**). No price oracle.
 
 | | |
 |--|--|
@@ -21,7 +21,7 @@ make research                      # scenario + lag JSON
 python3 tools/backtest/run_backtest.py
 ```
 
-**Sepolia** (`.env`: `SEPOLIA_RPC_URL`, `PRIVATE_KEY` — see [`docs/ENV_TEMPLATE.md`](docs/ENV_TEMPLATE.md)):
+**Sepolia** (`.env`: `SEPOLIA_RPC_URL`, `PRIVATE_KEY`  see [`docs/ENV_TEMPLATE.md`](docs/ENV_TEMPLATE.md)):
 
 ```bash
 make sepolia-preflight
@@ -32,15 +32,15 @@ make sepolia-smoke-live            # broadcast demo pool + swaps
 
 ---
 
-## Sepolia live — what we ran
+## Sepolia live  what we ran
 
 Full tx list and interpretation: **[`docs/LIVE_SEPOLIA.md`](docs/LIVE_SEPOLIA.md)**
 
 | Step | Result |
 |------|--------|
 | **Hook on Sepolia** | [`0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4`](https://sepolia.etherscan.io/address/0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4) + smoothing `0x1Fb5…` |
-| **Fork smoke** | Toxic **806** vs rebalance **797** pips (base **800**) — [`docs/sepolia_smoke_results.json`](docs/sepolia_smoke_results.json) |
-| **Live demo pool** | Mock tokens, poolId `0x325e7cf2…`, swaps on-chain; fees **800** flat (skew too small) — [`docs/sepolia_live_smoke.json`](docs/sepolia_live_smoke.json) |
+| **Fork smoke** | Toxic **806** vs rebalance **797** pips (base **800**)  [`docs/sepolia_smoke_results.json`](docs/sepolia_smoke_results.json) |
+| **Live demo pool** | Mock tokens, poolId `0x325e7cf2…`, swaps on-chain; fees **800** flat (skew too small)  [`docs/sepolia_live_smoke.json`](docs/sepolia_live_smoke.json) |
 
 Fee pips ≠ LP profit. Fork smoke is the right artifact for **directional fees**; live broadcast proves **real pool + swap** path.
 
@@ -52,7 +52,7 @@ Regenerate sims: `make provable && make research && python3 tools/backtest/run_b
 
 | Check | Result |
 |-------|--------|
-| `make provable` | `all_pass: true` — [`docs/research/provable_manifest.json`](docs/research/provable_manifest.json) |
+| `make provable` | `all_pass: true`  [`docs/research/provable_manifest.json`](docs/research/provable_manifest.json) |
 | Python ↔ Solidity | Parity vector **1136** pips |
 | `getFee` vs swap | `AESFHookFeeAlignmentTest` |
 
@@ -64,7 +64,7 @@ Regenerate sims: `make provable && make research && python3 tools/backtest/run_b
 | AESFHook | `0x43F16F09D5B5FB831DaFD75B6537aa71118710C4` |
 | AESFSmoothingModule | `0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0` |
 
-### Simulation (synthetic ticks — not LP PnL)
+### Simulation (synthetic ticks  not LP PnL)
 
 **Single-seed backtest** ([`docs/backtest_results.json`](docs/backtest_results.json)): base **800** pips → toxic leg **1178**, rebalance **646**, blended avg **942** (+17.8% vs static).
 
@@ -90,7 +90,7 @@ Regenerate sims: `make provable && make research && python3 tools/backtest/run_b
 ## Table of contents
 
 1. [Quick start](#quick-start)
-2. [Sepolia live — what we ran](#sepolia-live--what-we-ran)
+2. [Sepolia live  what we ran](#sepolia-live--what-we-ran)
 3. [Results snapshot](#results-snapshot)
 4. [Executive summary](#executive-summary)
 5. [Design goals](#design-goals)
@@ -271,9 +271,9 @@ Clamp to `[minFeeE6, maxFeeE6]`, return as v4 LP fee with `LPFeeLibrary.OVERRIDE
 
 ![Sequence: beforeSwap fee, swap execution, afterSwap state update](docs/diagrams/swap-sequence.svg)
 
-1. **`beforeSwap`** — Read `slot0` tick; ensure block fee cache; return cached fee for `params.zeroForOne` (or compute on cache miss).
-2. **Pool swap** — Core v4 logic runs; tick and balances change.
-3. **`afterSwap`** — Read post-trade tick; update EMA and block pressure; optional smoothing escrow via `AESFSmoothingModule` (`afterSwapReturnDelta`).
+1. **`beforeSwap`**  Read `slot0` tick; ensure block fee cache; return cached fee for `params.zeroForOne` (or compute on cache miss).
+2. **Pool swap**  Core v4 logic runs; tick and balances change.
+3. **`afterSwap`**  Read post-trade tick; update EMA and block pressure; optional smoothing escrow via `AESFSmoothingModule` (`afterSwapReturnDelta`).
 
 ---
 
@@ -432,7 +432,7 @@ Full steps: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ```bash
 make sepolia-preflight && make deploy-sepolia
-# PRIVATE_KEY with or without 0x — Makefile normalizes for Forge
+# PRIVATE_KEY with or without 0x  Makefile normalizes for Forge
 ```
 
 Hook permission bits must match `getHookPermissions()`. After deploy, initialize pools with `LPFeeLibrary.DYNAMIC_FEE_FLAG` and `hooks = AESFHook`.

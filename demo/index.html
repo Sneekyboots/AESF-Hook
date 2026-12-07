@@ -775,10 +775,18 @@
       document.getElementById("signalFill").style.width = Math.min(100, (comb / BPS) * 100) + "%";
       document.getElementById("signalLabel").textContent = comb + " / 10000 bps";
 
-      document.getElementById("escrowNote").textContent =
-        esc > 0 && worsens(true, skew) && comb >= 4000 && zfo > base
-          ? "Escrow would skim on hot premium swaps."
-          : "Escrow idle on this state.";
+      let escrowText = `Escrow rate: ${(esc / 100).toFixed(1)}% of excess above base — `;
+      const toxicZfo = toxicSwapZfo(skew);
+      const toxicFee = fee(tick, ema, pressure, toxicZfo, base, prem);
+      if (esc > 0 && worsens(toxicZfo, skew) && comb >= 4000 && toxicFee > base) {
+        const skimPips = Math.floor(((toxicFee - base) * esc) / BPS);
+        escrowText += `active on toxic direction now (~${(skimPips / 1e4).toFixed(4)}% skim of premium slice).`;
+      } else if (esc === 0) {
+        escrowText = "Escrow off — only changes smoothing story when &gt; 0 and premium is hot.";
+      } else {
+        escrowText += "idle (raise skew/pressure or toxic fee vs base to see skim).";
+      }
+      document.getElementById("escrowNote").textContent = escrowText;
     }
 
     /* —— Scenario chart —— */
@@ -786,6 +794,12 @@
     const ctx = canvas.getContext("2d");
     let animTimer = null;
     let chartSeries = null;
+    let lastPhases = null;
+
+    function stopAnimation() {
+      clearTimeout(animTimer);
+      animTimer = null;
+    }
     const LP_CENTER = 0;
     const LP_WIDTH = 50;
 
@@ -878,6 +892,7 @@
         ema: [],
         pressure: [],
         skew: [],
+        swapZfo: [],
         cumStatic: [],
         cumAesfToxic: [],
       };
@@ -906,11 +921,51 @@
           series.ema.push(ema);
           series.pressure.push(pressure);
           series.skew.push(skew);
+          series.swapZfo.push(swapZfo);
           series.cumStatic.push(cumS);
           series.cumAesfToxic.push(cumT);
         }
       }
       return series;
+    }
+
+    function recomputeSeriesFees(series) {
+      const { base, prem } = getConfig();
+      let cumS = 0;
+      let cumT = 0;
+      const n = series.tick.length;
+      for (let i = 0; i < n; i++) {
+        const t = series.tick[i];
+        const e = series.ema[i];
+        const p = series.pressure[i];
+        const zfo = series.swapZfo[i];
+        const skew = series.skew[i];
+        cumS += base;
+        cumT += skew !== 0 ? fee(t, e, p, zfo, base, prem) : base;
+        series.cumStatic[i] = cumS;
+        series.cumAesfToxic[i] = cumT;
+      }
+      return series;
+    }
+
+    function updateSummaryFromSeries(series) {
+      if (!series || !series.tick.length) return;
+      const n = series.tick.length;
+      document.getElementById("sumStatic").textContent = formatCum(series.cumStatic[n - 1]);
+      document.getElementById("sumAesf").textContent = formatCum(series.cumAesfToxic[n - 1]);
+    }
+
+    function onPoolConfigChange() {
+      render();
+      if (chartSeries && chartSeries.swapZfo) {
+        recomputeSeriesFees(chartSeries);
+        drawChart(chartSeries, chartSeries.tick.length - 1);
+        updateSummaryFromSeries(chartSeries);
+      } else if (lastPhases) {
+        chartSeries = simulateSeries(lastPhases);
+        drawChart(chartSeries, chartSeries.tick.length - 1);
+        updateSummaryFromSeries(chartSeries);
+      }
     }
 
     function formatCum(v) {
@@ -930,9 +985,9 @@
 
       function frame() {
         if (i >= n) {
+          stopAnimation();
           setButtonsDisabled(false);
-          document.getElementById("sumStatic").textContent = formatCum(series.cumStatic[n - 1]);
-          document.getElementById("sumAesf").textContent = formatCum(series.cumAesfToxic[n - 1]);
+          updateSummaryFromSeries(series);
           const diff = series.cumAesfToxic[n - 1] - series.cumStatic[n - 1];
           document.getElementById("storyLead").innerHTML =
             diff > 0
@@ -957,15 +1012,15 @@
         i++;
         animTimer = setTimeout(frame, 70);
       }
-      clearTimeout(animTimer);
+      stopAnimation();
       frame();
     }
 
     document.getElementById("btnToxic").addEventListener("click", () => {
+      stopAnimation();
       document.getElementById("pressure").value = 0;
-      const series = simulateSeries([
-        { steps: 35, delta: 3, swap: "toxic" },
-      ]);
+      lastPhases = [{ steps: 35, delta: 3, swap: "toxic" }];
+      const series = simulateSeries(lastPhases);
       const caps = [];
       caps[5] = "Traders keep buying — price drifts up. Your LP band (green) is left behind.";
       caps[20] = "Skew grows: price is far above where the pool ‘normally’ sits (EMA).";
@@ -979,7 +1034,7 @@
       let ema = chartSeries ? chartSeries.ema[chartSeries.ema.length - 1] : 40;
       let pressure = 0;
       const { base, prem } = getConfig();
-      const extra = { tick: [], ema: [], pressure: [], skew: [], cumStatic: [], cumAesfToxic: [] };
+      const extra = { tick: [], ema: [], pressure: [], skew: [], swapZfo: [], cumStatic: [], cumAesfToxic: [] };
       let cumS = chartSeries ? chartSeries.cumStatic[chartSeries.cumStatic.length - 1] : 0;
       let cumT = chartSeries ? chartSeries.cumAesfToxic[chartSeries.cumAesfToxic.length - 1] : 0;
 
@@ -995,6 +1050,7 @@
         extra.ema.push(ema);
         extra.pressure.push(pressure);
         extra.skew.push(skew);
+        extra.swapZfo.push(rebalZfo);
         extra.cumStatic.push(cumS);
         extra.cumAesfToxic.push(cumT);
       }
@@ -1005,10 +1061,14 @@
             ema: chartSeries.ema.concat(extra.ema),
             pressure: chartSeries.pressure.concat(extra.pressure),
             skew: chartSeries.skew.concat(extra.skew),
+            swapZfo: chartSeries.swapZfo.concat(extra.swapZfo),
             cumStatic: chartSeries.cumStatic.concat(extra.cumStatic),
             cumAesfToxic: chartSeries.cumAesfToxic.concat(extra.cumAesfToxic),
           }
         : extra;
+
+      recomputeSeriesFees(merged);
+      lastPhases = null;
 
       const off = chartSeries ? chartSeries.tick.length : 0;
       const caps = [];
@@ -1017,8 +1077,9 @@
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
-      clearTimeout(animTimer);
+      stopAnimation();
       chartSeries = null;
+      lastPhases = null;
       setButtonsDisabled(false);
       document.getElementById("tick").value = 0;
       document.getElementById("ema").value = 0;
@@ -1036,9 +1097,14 @@
       document.getElementById("configPanel").classList.toggle("open");
     });
 
-    document.querySelectorAll("input").forEach((el) => el.addEventListener("input", () => {
-      if (!animTimer) render();
-    }));
+    ["tick", "ema", "pressure"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (!animTimer) render();
+      });
+    });
+    ["base", "prem", "escrow"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", onPoolConfigChange);
+    });
 
     window.addEventListener("resize", () => {
       if (chartSeries) drawChart(chartSeries, chartSeries.tick.length - 1);

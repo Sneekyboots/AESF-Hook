@@ -222,6 +222,7 @@
     .leg-skew::before { background: var(--highlight); height: 8px; }
     .leg-static::before { background: var(--static); }
     .leg-aesf::before { background: var(--toxic); }
+    .leg-rebal::before { background: var(--rebal); }
 
     .compare-grid {
       display: grid;
@@ -258,6 +259,79 @@
     .compare-card p {
       margin: 0.4rem 0 0;
       font-size: 0.78rem;
+    }
+
+    .compare-card .sub-metric {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--ink);
+    }
+
+    .detail-panel {
+      border: 2.5px solid var(--ink);
+      background: #fff;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-panel h3 {
+      margin: 0 0 0.75rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .fee-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .fee-detail-table th,
+    .fee-detail-table td {
+      padding: 0.4rem 0.35rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e0d6;
+      vertical-align: top;
+    }
+
+    .fee-detail-table th {
+      font-weight: 600;
+      color: #444;
+      width: 55%;
+    }
+
+    .fee-detail-table td.val {
+      font-family: var(--mono);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .fee-detail-table tr.row-less td.val { color: var(--rebal); }
+    .fee-detail-table tr.row-more td.val { color: var(--toxic); }
+
+    .tag-less, .tag-more {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.1rem 0.35rem;
+      border: 1.5px solid var(--ink);
+      margin-left: 0.35rem;
+    }
+
+    .tag-less { background: var(--rebal-bg); }
+    .tag-more { background: var(--toxic-bg); }
+
+    .detail-note {
+      font-family: var(--hand);
+      font-size: 1.05rem;
+      margin: 0.75rem 0 0;
+      line-height: 1.35;
     }
 
     .tick-stage {
@@ -549,20 +623,61 @@
           <span class="leg-ema">Slow EMA</span>
           <span class="leg-skew">Skew (stretch)</span>
           <span class="leg-static">Cum. fees · static pool</span>
-          <span class="leg-aesf">Cum. fees · AESF on toxic swaps</span>
+          <span class="leg-aesf">Cum. fees · scripted swaps (played)</span>
+          <span class="leg-rebal" style="--c:#2d8a6e">Cum. fees · if every trade helped pool</span>
         </div>
+      </div>
+
+      <div class="detail-panel" id="feeDetailPanel">
+        <h3>What is less / what is more (same pool moment)</h3>
+        <table class="fee-detail-table">
+          <tbody>
+            <tr>
+              <th>Flat pool (every direction)</th>
+              <td class="val" id="detBasePct">0.080%</td>
+            </tr>
+            <tr class="row-more" id="rowToxic">
+              <th>Toxic direction · worsens stretch</th>
+              <td class="val" id="detToxicPct">—</td>
+            </tr>
+            <tr class="row-less" id="rowRebal">
+              <th>Rebalance direction · helps pool</th>
+              <td class="val" id="detRebalPct">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="detail-note" id="detCompare">
+          Move sliders or run a replay — you’ll see one direction <strong>below</strong> base (less) and one <strong>above</strong> (more).
+        </p>
+        <table class="fee-detail-table" style="margin-top:0.65rem" id="detCumTable">
+          <tbody>
+            <tr>
+              <th>Cumulative · static (script)</th>
+              <td class="val" id="detCumStatic">—</td>
+            </tr>
+            <tr>
+              <th>Cumulative · hook (script actually played)</th>
+              <td class="val" id="detCumPlayed">—</td>
+            </tr>
+            <tr class="row-less">
+              <th>Cumulative · hook if each trade <em>helped</em> pool</th>
+              <td class="val" id="detCumRebalHypo">—</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="compare-grid">
         <div class="compare-card before">
-          <h3>Before · static 0.08% fee</h3>
+          <h3>Without hook</h3>
           <div class="big" id="sumStatic">—</div>
-          <p>Every swap pays the same. Toxic arbs pay no premium when they push price against you.</p>
+          <p>Same fee no matter which way someone swaps.</p>
         </div>
         <div class="compare-card after">
-          <h3>After · AESF-H hook</h3>
+          <h3>With hook (this replay)</h3>
           <div class="big" id="sumAesf">—</div>
-          <p>Higher fee on trades that <strong>worsen</strong> skew; lower when they <strong>rebalance</strong>. Same synthetic volume — illustration only.</p>
+          <p id="sumAesfCaption">Total on the <strong>played</strong> trade direction — toxic week counts mostly “hurt pool” swaps.</p>
+          <div class="sub-metric" id="sumRebalHypo">If same steps helped pool: —</div>
         </div>
       </div>
       <p class="disclaimer-small">
@@ -787,6 +902,7 @@
         escrowText += "idle (raise skew/pressure or toxic fee vs base to see skim).";
       }
       document.getElementById("escrowNote").textContent = escrowText;
+      updateFeeDetailFromState(tick, ema, pressure);
     }
 
     /* —— Scenario chart —— */
@@ -813,7 +929,12 @@
       ctx.fillStyle = "#fffef9";
       ctx.fillRect(0, 0, W, H);
 
-      const maxCum = Math.max(series.cumStatic[n - 1], series.cumAesfToxic[n - 1], 1);
+      const maxCum = Math.max(
+        series.cumStatic[n - 1],
+        series.cumAesfToxic[n - 1],
+        series.cumAesfRebalHypo ? series.cumAesfRebalHypo[n - 1] : 0,
+        1
+      );
       const maxSkew = Math.max(...series.skew.map((s) => Math.abs(s)), 1);
       const x = (i) => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
 
@@ -864,6 +985,9 @@
       polyline(series.skew, ySkew, "#c9a227", 2);
       polyline(series.cumStatic, yCum, "#888", 2);
       polyline(series.cumAesfToxic, yCum, "#e85d4c", 2.5);
+      if (series.cumAesfRebalHypo) {
+        polyline(series.cumAesfRebalHypo, yCum, "#2d8a6e", 2);
+      }
 
       if (highlightIdx != null && highlightIdx < n) {
         const hx = x(highlightIdx);
@@ -926,7 +1050,7 @@
           series.cumAesfToxic.push(cumT);
         }
       }
-      return series;
+      return enrichSeriesDirections(series);
     }
 
     function recomputeSeriesFees(series) {
@@ -945,7 +1069,7 @@
         series.cumStatic[i] = cumS;
         series.cumAesfToxic[i] = cumT;
       }
-      return series;
+      return enrichSeriesDirections(series);
     }
 
     function updateSummaryFromSeries(series) {
@@ -953,6 +1077,7 @@
       const n = series.tick.length;
       document.getElementById("sumStatic").textContent = formatCum(series.cumStatic[n - 1]);
       document.getElementById("sumAesf").textContent = formatCum(series.cumAesfToxic[n - 1]);
+      updateFeeDetailFromSeries(series);
     }
 
     function onPoolConfigChange() {
@@ -972,6 +1097,101 @@
       return (v / 1e4).toFixed(2) + " fee×vol units";
     }
 
+    function formatPctPips(pips) {
+      return (pips / 1e4).toFixed(3) + "%";
+    }
+
+    function enrichSeriesDirections(series) {
+      const { base, prem } = getConfig();
+      const n = series.tick.length;
+      series.feeToxicStep = [];
+      series.feeRebalStep = [];
+      series.cumAesfRebalHypo = [];
+      let cumRh = 0;
+      for (let i = 0; i < n; i++) {
+        const t = series.tick[i];
+        const e = series.ema[i];
+        const p = series.pressure[i];
+        const skew = series.skew[i];
+        const ft = skew !== 0 ? fee(t, e, p, toxicSwapZfo(skew), base, prem) : base;
+        const fr = skew !== 0 ? fee(t, e, p, rebalSwapZfo(skew), base, prem) : base;
+        series.feeToxicStep.push(ft);
+        series.feeRebalStep.push(fr);
+        cumRh += fr;
+        series.cumAesfRebalHypo.push(cumRh);
+      }
+      return series;
+    }
+
+    function updateFeeDetailFromState(tick, ema, pressure) {
+      const { base, prem } = getConfig();
+      const skew = tick - ema;
+      const ft = skew !== 0 ? fee(tick, ema, pressure, toxicSwapZfo(skew), base, prem) : base;
+      const fr = skew !== 0 ? fee(tick, ema, pressure, rebalSwapZfo(skew), base, prem) : base;
+
+      document.getElementById("detBasePct").textContent = formatPctPips(base);
+      document.getElementById("detToxicPct").innerHTML =
+        formatPctPips(ft) + (ft > base ? '<span class="tag-more">more</span>' : ft < base ? '<span class="tag-less">less</span>' : "");
+      document.getElementById("detRebalPct").innerHTML =
+        formatPctPips(fr) + (fr < base ? '<span class="tag-less">less</span>' : fr > base ? '<span class="tag-more">more</span>' : "");
+
+      let cmp = "";
+      if (skew === 0) {
+        cmp = "No stretch right now — both directions match the flat pool.";
+      } else if (fr < base && ft > base) {
+        const save = base - fr;
+        const extra = ft - base;
+        cmp = `Helping trades pay <strong>${formatPctPips(save)}</strong> below base; harmful trades pay <strong>${formatPctPips(extra)}</strong> above base (at this moment).`;
+      } else {
+        cmp = "Compare the two directions — the hook splits fees by whether the trade helps or hurts stretch.";
+      }
+      document.getElementById("detCompare").innerHTML = cmp;
+    }
+
+    function updateFeeDetailFromSeries(series) {
+      if (!series || !series.tick.length) return;
+      const n = series.tick.length;
+      const t = series.tick[n - 1];
+      const e = series.ema[n - 1];
+      const p = series.pressure[n - 1];
+      updateFeeDetailFromState(t, e, p);
+
+      let sumT = 0;
+      let sumR = 0;
+      let cnt = 0;
+      for (let i = 0; i < n; i++) {
+        if (series.skew[i] !== 0) {
+          sumT += series.feeToxicStep[i];
+          sumR += series.feeRebalStep[i];
+          cnt++;
+        }
+      }
+      const avgT = cnt ? sumT / cnt : series.feeToxicStep[n - 1];
+      const avgR = cnt ? sumR / cnt : series.feeRebalStep[n - 1];
+      const { base } = getConfig();
+      document.getElementById("detCompare").innerHTML +=
+        ` Avg during replay: toxic direction <strong>${formatPctPips(Math.round(avgT))}</strong>, rebalance direction <strong>${formatPctPips(Math.round(avgR))}</strong> (base ${formatPctPips(base)}).`;
+
+      document.getElementById("detCumStatic").textContent = formatCum(series.cumStatic[n - 1]);
+      document.getElementById("detCumPlayed").textContent = formatCum(series.cumAesfToxic[n - 1]);
+      if (series.cumAesfRebalHypo) {
+        document.getElementById("detCumRebalHypo").textContent = formatCum(series.cumAesfRebalHypo[n - 1]);
+        const hypo = series.cumAesfRebalHypo[n - 1];
+        const stat = series.cumStatic[n - 1];
+        document.getElementById("sumRebalHypo").innerHTML =
+          hypo < stat
+            ? `If each trade <strong>helped</strong> the pool instead: <strong>${formatCum(hypo)}</strong> — <span class="tag-less">less</span> than static ${formatCum(stat)}.`
+            : `If each trade helped the pool: <strong>${formatCum(hypo)}</strong> (same steps, other direction).`;
+      }
+    }
+
+    function clearFeeDetailCum() {
+      document.getElementById("detCumStatic").textContent = "—";
+      document.getElementById("detCumPlayed").textContent = "—";
+      document.getElementById("detCumRebalHypo").textContent = "—";
+      document.getElementById("sumRebalHypo").textContent = "If same steps helped pool: —";
+    }
+
     function setButtonsDisabled(d) {
       document.getElementById("btnToxic").disabled = d;
       document.getElementById("btnRevert").disabled = d;
@@ -989,10 +1209,13 @@
           setButtonsDisabled(false);
           updateSummaryFromSeries(series);
           const diff = series.cumAesfToxic[n - 1] - series.cumStatic[n - 1];
+          updateFeeDetailFromSeries(series);
+          const hypo = series.cumAesfRebalHypo ? series.cumAesfRebalHypo[n - 1] : 0;
+          const stat = series.cumStatic[n - 1];
           document.getElementById("storyLead").innerHTML =
             diff > 0
-              ? `<strong>After:</strong> on the same toxic-heavy path, AESF-H collected <strong>${formatCum(diff)}</strong> more in swap fees than a flat pool — by charging more when trades worsened skew. That is fee policy, not guaranteed LP profit.`
-              : "Scenario complete. Compare the gray vs red fee lines.";
+              ? `<strong>Red line</strong> = trades that <strong>hurt</strong> the pool (more fee). <strong>Green line</strong> = same timeline if each trade <strong>helped</strong> (${formatCum(hypo)} vs static ${formatCum(stat)} — <strong>less</strong>). See breakdown table above.`
+              : "Scenario complete. Gray = static, red = played script, green = if trades helped pool.";
           return;
         }
 
@@ -1090,6 +1313,7 @@
         "Press play: you deposit around the current price (green band). Traders arrive. See fees collected on toxic flow with a normal pool vs with AESF-H.";
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       updateLpTrack(0, 0, LP_CENTER, LP_WIDTH);
+      clearFeeDetailCum();
       render();
     });
 

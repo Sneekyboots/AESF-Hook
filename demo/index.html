@@ -3,103 +3,665 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AESF-H Fee Explorer (Phase D)</title>
+  <title>AESF-H · Tick & Fee Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,500&family=IBM+Plex+Mono:wght@500;600&family=Patrick+Hand&display=swap" rel="stylesheet" />
   <style>
-    :root { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
-    body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
-    h1 { font-size: 1.35rem; }
-  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
-  label { display: block; font-size: 0.85rem; margin-top: 0.65rem; color: #475569; }
-  input[type=range] { width: 100%; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .out { font-family: ui-monospace, monospace; font-size: 0.95rem; }
-  .highlight { color: #1d4ed8; font-weight: 600; }
-  p.lead { color: #475569; line-height: 1.45; }
+    :root {
+      --bg: #f3f0e8;
+      --bg-dots: #cfc9bc;
+      --ink: #1a1a1a;
+      --card: #faf8f4;
+      --highlight: #ffe566;
+      --highlight-soft: #fff3a8;
+      --toxic: #e85d4c;
+      --toxic-bg: #ffe8e5;
+      --rebal: #2d8a6e;
+      --rebal-bg: #dff5ec;
+      --ema-line: #4a6fa5;
+      --tick-line: #1a1a1a;
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-lg: 6px 6px 0 var(--ink);
+      --radius: 2px;
+      --font: "DM Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --hand: "Patrick Hand", cursive;
+    }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--bg-dots) 1px, transparent 1px);
+    background-size: 18px 18px;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .brand h1 span {
+    display: inline-block;
+    background: linear-gradient(180deg, transparent 55%, var(--highlight) 55%);
+    padding: 0 0.15em;
+  }
+
+  .scribble {
+    font-family: var(--hand);
+    font-size: 1.05rem;
+    margin: 0.5rem 0 0;
+    transform: rotate(-0.5deg);
+  }
+
+  .badge {
+    font-family: var(--hand);
+    font-size: 0.95rem;
+    background: var(--highlight-soft);
+    border: 2.5px solid var(--ink);
+    padding: 0.35rem 0.85rem;
+    box-shadow: var(--shadow);
+  }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 900px) {
+    .grid-main { grid-template-columns: 1.15fr 1fr; align-items: start; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 2.5px solid var(--ink);
+    box-shadow: var(--shadow-lg);
+    padding: 1.25rem 1.35rem;
+  }
+
+  .panel h2 {
+    margin: 0 0 1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  /* —— Tick ladder —— */
+  .tick-stage {
+    position: relative;
+    border: 2.5px solid var(--ink);
+    background: #fffef9;
+    min-height: 320px;
+    padding: 1rem 0.5rem 1rem 3.5rem;
+    overflow: hidden;
+  }
+
+  .tick-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 23px,
+      rgba(26, 26, 26, 0.06) 23px,
+      rgba(26, 26, 26, 0.06) 24px
+    );
+    pointer-events: none;
+  }
+
+  .tick-rail {
+    position: absolute;
+    left: 1.75rem;
+    top: 1rem;
+    bottom: 1rem;
+    width: 3px;
+    background: var(--ink);
+    border-radius: 1px;
+  }
+
+  .tick-zero {
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    background: var(--highlight);
+    border: 2px solid var(--ink);
+    padding: 0.1rem 0.35rem;
+  }
+
+  .marker {
+    position: absolute;
+    left: 1.1rem;
+    right: 0.75rem;
+    height: 0;
+    transition: top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .marker-ema {
+    z-index: 2;
+  }
+
+  .marker-ema::before {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--ema-line);
+    border-radius: 1px;
+  }
+
+  .marker-ema .label {
+    position: absolute;
+    left: 0;
+    top: -1.35rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ema-line);
+    white-space: nowrap;
+  }
+
+  .marker-tick {
+    z-index: 3;
+  }
+
+  .marker-tick::before {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: var(--tick-line);
+    box-shadow: 0 0 0 2px var(--card);
+  }
+
+  .marker-tick .label {
+    position: absolute;
+    right: 0;
+    top: -1.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--ink);
+    color: var(--card);
+    padding: 0.15rem 0.45rem;
+    border: 2px solid var(--ink);
+  }
+
+  .skew-band {
+    position: absolute;
+    left: 2.5rem;
+    right: 1rem;
+    width: auto;
+    min-height: 4px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--highlight-soft),
+      var(--highlight-soft) 6px,
+      var(--highlight) 6px,
+      var(--highlight) 12px
+    );
+    border: 2px dashed var(--ink);
+    opacity: 0.85;
+    z-index: 1;
+    transition: top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
+      height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .skew-readout {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  .skew-readout strong {
+    font-weight: 600;
+    background: var(--highlight);
+    padding: 0.1rem 0.35rem;
+    border: 1.5px solid var(--ink);
+  }
+
+  /* —— Sliders —— */
+  .controls { display: flex; flex-direction: column; gap: 1.1rem; }
+
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .ctrl label span.val {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    background: var(--highlight-soft);
+    border: 2px solid var(--ink);
+    padding: 0.05rem 0.4rem;
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 10px;
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--highlight);
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: grab;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--highlight);
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: grab;
+    border-radius: 0;
+  }
+
+  .config-toggle {
+    margin-top: 0.5rem;
+    font-family: var(--hand);
+    font-size: 1.05rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    cursor: pointer;
+    color: var(--ink);
+    padding: 0.2rem 0;
+  }
+
+  .config-panel {
+    display: none;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px dashed var(--ink);
+  }
+
+  .config-panel.open { display: block; }
+
+  /* —— Fee cards —— */
+  .fee-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 520px) {
+    .fee-row { grid-template-columns: 1fr; }
+  }
+
+  .fee-card {
+    border: 2.5px solid var(--ink);
+    padding: 1rem 1rem 0.85rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+  }
+
+  .fee-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+
+  .fee-card.toxic { background: var(--toxic-bg); }
+  .fee-card.rebal { background: var(--rebal-bg); }
+  .fee-card.neutral { background: var(--card); }
+
+  .fee-card .dir {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+
+  .fee-card .pct {
+    font-family: var(--mono);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 600;
+    line-height: 1;
+    margin: 0.25rem 0;
+  }
+
+  .fee-card .tag {
+    font-family: var(--hand);
+    font-size: 1rem;
+    margin-top: 0.35rem;
+  }
+
+  .signal-bar {
+    margin: 1rem 0;
+    height: 1.25rem;
+    border: 2.5px solid var(--ink);
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .signal-fill {
+    height: 100%;
+    background: var(--ink);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .signal-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    mix-blend-mode: difference;
+    color: #fff;
+  }
+
+  .escrow-note {
+    font-size: 0.8rem;
+    padding: 0.65rem 0.75rem;
+    border: 2px solid var(--ink);
+    background: #fff;
+    font-family: var(--hand);
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  footer {
+    margin-top: 2rem;
+    font-size: 0.75rem;
+    opacity: 0.85;
+    max-width: 42rem;
+  }
+
+  footer code {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    background: var(--card);
+    border: 1px solid var(--ink);
+    padding: 0.1rem 0.25rem;
+  }
   </style>
 </head>
 <body>
-  <h1>AESF-H — dynamic fee explorer</h1>
-  <p class="lead">Offline mirror of <code>AESFFeeMath</code> + smoothing rules. Use for decks and integrator education; on-chain quotes use <code>getFee</code> / <code>getPoolSnapshot</code>.</p>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>AESF-H <span>Tick & Fee</span></h1>
+        <p class="scribble">* directional fees from inventory skew + pressure — no oracle *</p>
+      </div>
+      <div class="badge">offline · mirrors AESFFeeMath</div>
+    </header>
 
-  <div class="card">
-    <h2>Pool state</h2>
-    <div class="row">
-      <div>
-        <label>Current tick: <span id="tickVal">30</span></label>
-        <input id="tick" type="range" min="-120" max="120" value="30" />
-      </div>
-      <div>
-        <label>Slow EMA tick: <span id="emaVal">0</span></label>
-        <input id="ema" type="range" min="-120" max="120" value="0" />
-      </div>
+    <div class="grid-main">
+      <section class="panel">
+        <h2>Tick ladder</h2>
+        <div class="tick-stage" id="tickStage" aria-hidden="true">
+          <div class="tick-rail"></div>
+          <span class="tick-zero">0</span>
+          <div class="skew-band" id="skewBand"></div>
+          <div class="marker marker-ema" id="markerEma">
+            <span class="label">slow EMA</span>
+          </div>
+          <div class="marker marker-tick" id="markerTick">
+            <span class="label" id="tickLabel">tick 30</span>
+          </div>
+        </div>
+        <div class="skew-readout" id="skewReadout"></div>
+
+        <div class="controls" style="margin-top: 1.25rem">
+          <div class="ctrl">
+            <label>Current tick <span class="val" id="tickVal">30</span></label>
+            <input id="tick" type="range" min="-120" max="120" value="30" aria-label="Current tick" />
+          </div>
+          <div class="ctrl">
+            <label>Slow EMA tick <span class="val" id="emaVal">0</span></label>
+            <input id="ema" type="range" min="-120" max="120" value="0" aria-label="Slow EMA tick" />
+          </div>
+          <div class="ctrl">
+            <label>Block pressure <span class="val" id="presVal">0</span></label>
+            <input id="pressure" type="range" min="-40" max="40" value="0" aria-label="Pressure" />
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Directional fees</h2>
+        <div class="fee-row" id="feeRow"></div>
+
+        <p style="margin:0 0 0.35rem;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em">
+          Combined signal
+        </p>
+        <div class="signal-bar">
+          <div class="signal-fill" id="signalFill"></div>
+          <span class="signal-label" id="signalLabel">0 bps</span>
+        </div>
+
+        <button type="button" class="config-toggle" id="configToggle" aria-expanded="false">
+          ↳ tweak pool config
+        </button>
+        <div class="config-panel" id="configPanel">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Base fee (pips) <span class="val" id="baseVal">800</span></label>
+              <input id="base" type="range" min="300" max="2000" value="800" />
+            </div>
+            <div class="ctrl">
+              <label>Premium mul (bps) <span class="val" id="premVal">16000</span></label>
+              <input id="prem" type="range" min="10000" max="25000" value="16000" />
+            </div>
+            <div class="ctrl">
+              <label>Escrow (bps) <span class="val" id="escVal">3000</span></label>
+              <input id="escrow" type="range" min="0" max="5000" value="3000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="escrow-note" id="escrowNote" style="margin-top: 1rem"></div>
+      </section>
     </div>
-    <label>Pressure: <span id="presVal">0</span></label>
-    <input id="pressure" type="range" min="-40" max="40" value="0" />
-  </div>
 
-  <div class="card">
-    <h2>Config (defaults)</h2>
-    <div class="row">
-      <div>
-        <label>Base fee (bps × 1e2): <span id="baseVal">800</span></label>
-        <input id="base" type="range" min="300" max="2000" value="800" />
-      </div>
-      <div>
-        <label>Premium mul (bps): <span id="premVal">16000</span></label>
-        <input id="prem" type="range" min="10000" max="25000" value="16000" />
-      </div>
-    </div>
-    <label>Escrow fraction (bps): <span id="escVal">3000</span></label>
-    <input id="escrow" type="range" min="0" max="5000" value="3000" />
+    <footer>
+      On-chain quotes: <code>getFee</code> / <code>getPoolSnapshot</code>.
+      Fee pips here are educational — not LP PnL.
+      <a href="https://github.com/Sneekyboots/AESF-Hook" style="color:inherit">Repo</a>
+    </footer>
   </div>
-
-  <div class="card out" id="results"></div>
 
   <script>
     const BPS = 10000;
-    function reduces(zfo, skew) { if (!skew) return false; return skew > 0 ? zfo : !zfo; }
-    function worsens(zfo, skew) { if (!skew) return false; return skew > 0 ? !zfo : zfo; }
-    function normMag(v, scale) { return Math.min(BPS, Math.floor(Math.abs(v) * BPS / scale)); }
+    const TICK_MIN = -120;
+    const TICK_MAX = 120;
+
+    function reduces(zfo, skew) {
+      if (!skew) return false;
+      return skew > 0 ? zfo : !zfo;
+    }
+    function worsens(zfo, skew) {
+      if (!skew) return false;
+      return skew > 0 ? !zfo : zfo;
+    }
+    function normMag(v, scale) {
+      return Math.min(BPS, Math.floor((Math.abs(v) * BPS) / scale));
+    }
     function combined(tick, ema, pressure) {
       const skew = tick - ema;
-      const s = normMag(skew, 60), p = normMag(pressure, 30);
+      const s = normMag(skew, 60);
+      const p = normMag(pressure, 30);
       return Math.floor((7000 * s + 3000 * p) / BPS);
     }
     function fee(tick, ema, pressure, zfo, base, prem) {
-      const skew = tick - ema, c = combined(tick, ema, pressure);
+      const skew = tick - ema;
+      const c = combined(tick, ema, pressure);
       let mul = BPS;
-      if (reduces(zfo, skew)) mul = BPS - Math.floor((BPS - 7500) * c / BPS);
-      else if (worsens(zfo, skew)) mul = BPS + Math.floor((prem - BPS) * c / BPS);
-      let raw = Math.floor(base * mul / BPS);
+      if (reduces(zfo, skew)) mul = BPS - Math.floor(((BPS - 7500) * c) / BPS);
+      else if (worsens(zfo, skew)) mul = BPS + Math.floor(((prem - BPS) * c) / BPS);
+      let raw = Math.floor((base * mul) / BPS);
       return Math.max(300, Math.min(4000, raw));
     }
+
+    function tickToPercent(t) {
+      return ((TICK_MAX - t) / (TICK_MAX - TICK_MIN)) * 100;
+    }
+
+    function updateLadder(tick, ema) {
+      const stage = document.getElementById("tickStage");
+      const padTop = 16;
+      const padBot = 16;
+      const h = stage.clientHeight - padTop - padBot;
+
+      const place = (el, value) => {
+        const pct = tickToPercent(value);
+        const y = padTop + (pct / 100) * h;
+        el.style.top = y + "px";
+      };
+
+      place(document.getElementById("markerTick"), tick);
+      place(document.getElementById("markerEma"), ema);
+
+      const band = document.getElementById("skewBand");
+      const y1 = tickToPercent(tick);
+      const y2 = tickToPercent(ema);
+      const topPct = Math.min(y1, y2);
+      const botPct = Math.max(y1, y2);
+      band.style.top = padTop + (topPct / 100) * h + "px";
+      band.style.height = Math.max(4, ((botPct - topPct) / 100) * h) + "px";
+      band.style.display = tick === ema ? "none" : "block";
+
+      document.getElementById("tickLabel").textContent = "tick " + tick;
+    }
+
+    function feeCardClass(zfo, skew) {
+      if (!skew) return "neutral";
+      if (reduces(zfo, skew)) return "rebal";
+      if (worsens(zfo, skew)) return "toxic";
+      return "neutral";
+    }
+
     function render() {
-      const tick = +document.getElementById('tick').value;
-      const ema = +document.getElementById('ema').value;
-      const pressure = +document.getElementById('pressure').value;
-      const base = +document.getElementById('base').value;
-      const prem = +document.getElementById('prem').value;
-      const esc = +document.getElementById('escrow').value;
-      document.getElementById('tickVal').textContent = tick;
-      document.getElementById('emaVal').textContent = ema;
-      document.getElementById('presVal').textContent = pressure;
-      document.getElementById('baseVal').textContent = base;
-      document.getElementById('premVal').textContent = prem;
-      document.getElementById('escVal').textContent = esc;
+      const tick = +document.getElementById("tick").value;
+      const ema = +document.getElementById("ema").value;
+      const pressure = +document.getElementById("pressure").value;
+      const base = +document.getElementById("base").value;
+      const prem = +document.getElementById("prem").value;
+      const esc = +document.getElementById("escrow").value;
+
+      document.getElementById("tickVal").textContent = tick;
+      document.getElementById("emaVal").textContent = ema;
+      document.getElementById("presVal").textContent = pressure;
+      document.getElementById("baseVal").textContent = base;
+      document.getElementById("premVal").textContent = prem;
+      document.getElementById("escVal").textContent = esc;
+
+      const skew = tick - ema;
+      const comb = combined(tick, ema, pressure);
       const zfo = fee(tick, ema, pressure, true, base, prem);
       const ofz = fee(tick, ema, pressure, false, base, prem);
-      const skew = tick - ema, comb = combined(tick, ema, pressure);
-      const escrowNote = esc > 0 && worsens(true, skew) && comb >= 4000 && zfo > base
-        ? `Escrow would skim ~${((zfo-base)/1e4*esc/100).toFixed(2)}% of excess notional on premium ZFO swap.`
-        : 'No escrow on this state (quiet / rebalancing / signal low / escrow off).';
-      document.getElementById('results').innerHTML = `
-        <div>Skew: <span class="highlight">${skew}</span> · Combined signal: <span class="highlight">${comb}</span> bps</div>
-        <div>Fee zeroForOne (sell token0): <span class="highlight">${(zfo/1e4).toFixed(4)}%</span></div>
-        <div>Fee oneForZero (buy token0): <span class="highlight">${(ofz/1e4).toFixed(4)}%</span></div>
-        <div style="margin-top:0.75rem">${escrowNote}</div>
+
+      updateLadder(tick, ema);
+
+      const skewDir = skew > 0 ? "token0 heavy ↑" : skew < 0 ? "token0 light ↓" : "balanced";
+      document.getElementById("skewReadout").innerHTML =
+        "skew <strong>" +
+        (skew > 0 ? "+" : "") +
+        skew +
+        "</strong> · " +
+        skewDir +
+        " · pressure <strong>" +
+        (pressure > 0 ? "+" : "") +
+        pressure +
+        "</strong>";
+
+      const zfoClass = feeCardClass(true, skew);
+      const ofzClass = feeCardClass(false, skew);
+      const zfoTag =
+        zfoClass === "toxic" ? "worsens inventory" : zfoClass === "rebal" ? "rebalances" : "neutral path";
+      const ofzTag =
+        ofzClass === "toxic" ? "worsens inventory" : ofzClass === "rebal" ? "rebalances" : "neutral path";
+
+      document.getElementById("feeRow").innerHTML = `
+        <article class="fee-card ${zfoClass}">
+          <div class="dir">zeroForOne · sell token0</div>
+          <div class="pct">${(zfo / 1e4).toFixed(3)}%</div>
+          <div class="tag">${zfoTag}</div>
+        </article>
+        <article class="fee-card ${ofzClass}">
+          <div class="dir">oneForZero · buy token0</div>
+          <div class="pct">${(ofz / 1e4).toFixed(3)}%</div>
+          <div class="tag">${ofzTag}</div>
+        </article>
       `;
+
+      document.getElementById("signalFill").style.width = Math.min(100, (comb / BPS) * 100) + "%";
+      document.getElementById("signalLabel").textContent = comb + " / " + BPS + " bps signal";
+
+      const escrowNote =
+        esc > 0 && worsens(true, skew) && comb >= 4000 && zfo > base
+          ? "Smoothing escrow would skim excess on hot premium swaps (~" +
+            (((zfo - base) / 1e4) * esc) / 100 +
+            "% of notional above base)."
+          : "Escrow idle — quiet signal, rebalancing leg, or escrow off.";
+      document.getElementById("escrowNote").textContent = escrowNote;
     }
-    document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+
+    document.getElementById("configToggle").addEventListener("click", () => {
+      const p = document.getElementById("configPanel");
+      const open = p.classList.toggle("open");
+      document.getElementById("configToggle").setAttribute("aria-expanded", open);
+    });
+
+    document.querySelectorAll("input").forEach((el) => el.addEventListener("input", render));
+    window.addEventListener("resize", () => render());
     render();
   </script>
 </body>

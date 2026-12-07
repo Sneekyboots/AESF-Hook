@@ -30,6 +30,8 @@ make sepolia-smoke-fork            # directional fees on fork (no deploy gas)
 make sepolia-smoke-live            # broadcast demo pool + swaps
 ```
 
+**Fee explorer (Hookathon demo):** [sneekyboots.github.io/AESF-Hook](https://sneekyboots.github.io/AESF-Hook/) — enable repo **Settings → Pages → GitHub Actions** once, then pushes to `demo/` auto-deploy.
+
 ---
 
 ## Sepolia live  what we ran
@@ -81,7 +83,7 @@ Regenerate sims: `make provable && make research && python3 tools/backtest/run_b
 | Artifact | Path |
 |----------|------|
 | Provable manifest | [`docs/research/provable_manifest.json`](docs/research/provable_manifest.json) |
-| Fee explorer UI | [`demo/index.html`](demo/index.html) |
+| Fee explorer UI | **[Live demo](https://sneekyboots.github.io/AESF-Hook/)** · [`demo/index.html`](demo/index.html) |
 | Research papers map | [`docs/RESEARCH.md`](docs/RESEARCH.md) |
 | Phase C/D details | [`docs/PHASE_C_AND_D.md`](docs/PHASE_C_AND_D.md) |
 

@@ -1,5 +1,8 @@
 name: Deploy demo (GitHub Pages)
 
+# Publishes contents of demo/ to branch gh-pages.
+# Repo setup: Settings → Pages → Build from branch → gh-pages → / (root).
+
 on:
   push:
     branches: [master]
@@ -9,32 +12,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
     name: Publish fee explorer
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Deploy demo/ to gh-pages branch
+        uses: JamesIves/github-pages-deploy-action@65f4c5e762a24fd178709deb8628e5e1793b707a # v4.6.9
         with:
-          path: demo
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          branch: gh-pages
+          folder: demo
+          single-commit: true
+          clean: true

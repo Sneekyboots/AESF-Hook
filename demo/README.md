@@ -14,16 +14,15 @@ Open `http://localhost:8080`.
 
 **https://sneekyboots.github.io/AESF-Hook/** (after one-time setup below).
 
-### One-time setup (fixes `deploy-pages` 404)
+### One-time setup
 
-1. Open **https://github.com/Sneekyboots/AESF-Hook/settings/pages**
-2. Under **Build and deployment → Source**, choose **GitHub Actions** (not “Deploy from a branch”).
-3. If you do not see “GitHub Actions”, set visibility to **Public** (Settings → General), then reload Pages settings.
-4. **Actions → Deploy demo (GitHub Pages) → Run workflow** (or push to `master`).
-5. If prompted, approve the **`github-pages`** environment under **Settings → Environments**.
+1. **Settings → General** — repo must be **Public** (required for free GitHub Pages on personal accounts).
+2. Push this repo so the workflow creates branch **`gh-pages`** (or run **Actions → Deploy demo → Run workflow**).
+3. **Settings → Pages** → **Build and deployment**:
+   - **Source:** Deploy from a branch
+   - **Branch:** `gh-pages` / **/(root)**
+4. Wait ~1–2 min, open **https://sneekyboots.github.io/AESF-Hook/**
 
-The upload step can succeed while **deploy** returns **404** until step 2 is done.
-
-Pushes to `master` that touch `demo/` or `.github/workflows/pages.yml` auto-deploy after that.
+If you previously set Source to “GitHub Actions” and saw `deploy-pages` **404**, switch to **branch `gh-pages`** as above — this workflow does not use `actions/deploy-pages`.
 
 On-chain quotes use `getFee` / `getPoolSnapshot` on the deployed hook.

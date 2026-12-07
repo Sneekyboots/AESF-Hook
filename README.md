@@ -1,42 +1,113 @@
 # AESF-H
 
-**Adaptive EMA Skew Hybrid Hook**  an oracle-free Uniswap v4 hook that adjusts **swap fees** from pool inventory (slow tick EMA) plus a **short-term pressure** signal. The design targets **size-independent**, **block-stable** fees and a public `getFee` API so aggregators can quote reliably.
+**Adaptive EMA Skew Hybrid** — a Uniswap **v4 hook** that sets **directional swap fees** from on-pool signals only (slow tick **EMA** + short **pressure**). No price oracle.
 
-> Full research rationale: [`../projectplan.txt`](../projectplan.txt)  
-> **Status:** **Prototype v1.1**  Phases A–D implemented, **14 Foundry tests**, smoothing module + backtest/demo. Phase C (`AFTER_SWAP_RETURNS_DELTA`) is included in the deployed hook.
+| | |
+|--|--|
+| **Does** | Charge **more** when a swap worsens inventory skew, **less** when it rebalances; expose fees via **`getFee`** for aggregators |
+| **Does not** | Pay the hook owner, guarantee LP profit, or remove LVR by itself |
+| **Status** | **Sepolia deployed + smoke-tested** · 22 Forge tests · **not audited** · not mainnet-ready |
 
-| Milestone | State |
-|-----------|--------|
-| Core hook + libraries | Done |
-| Block pressure + config validation | Done |
-| `getFee` / `getPoolSnapshot` (+ reserves) | Done |
-| Phase C smoothing (`AESFSmoothingModule`) | Done  included in deployed hook |
-| Phase D backtest, demo, fee-alignment test | Done |
-| Foundry tests | 14 passing (`forge test`) |
-| Python backtest | [`tools/backtest/run_backtest.py`](tools/backtest/run_backtest.py) → [`docs/backtest_results.json`](docs/backtest_results.json) |
+Research: [`projectplan.txt`](../projectplan.txt) · Deploy: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · All numbers: [`docs/RESULTS.md`](docs/RESULTS.md)
+
+---
+
+## Quick start
+
+```bash
+forge build && forge test          # 22 tests; Sepolia fork test skipped unless FORK_SEPOLIA=1
+make provable                      # tests + parity + manifest JSON
+make research                      # scenario + lag JSON
+python3 tools/backtest/run_backtest.py
+```
+
+**Sepolia** (`.env`: `SEPOLIA_RPC_URL`, `PRIVATE_KEY` — see [`docs/ENV_TEMPLATE.md`](docs/ENV_TEMPLATE.md)):
+
+```bash
+make sepolia-preflight
+make deploy-sepolia                # hook → deployments/11155111.json
+make sepolia-smoke-fork            # directional fees on fork (no deploy gas)
+make sepolia-smoke-live            # broadcast demo pool + swaps
+```
+
+---
+
+## Sepolia live — what we ran
+
+Full tx list and interpretation: **[`docs/LIVE_SEPOLIA.md`](docs/LIVE_SEPOLIA.md)**
+
+| Step | Result |
+|------|--------|
+| **Hook on Sepolia** | [`0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4`](https://sepolia.etherscan.io/address/0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4) + smoothing `0x1Fb5…` |
+| **Fork smoke** | Toxic **806** vs rebalance **797** pips (base **800**) — [`docs/sepolia_smoke_results.json`](docs/sepolia_smoke_results.json) |
+| **Live demo pool** | Mock tokens, poolId `0x325e7cf2…`, swaps on-chain; fees **800** flat (skew too small) — [`docs/sepolia_live_smoke.json`](docs/sepolia_live_smoke.json) |
+
+Fee pips ≠ LP profit. Fork smoke is the right artifact for **directional fees**; live broadcast proves **real pool + swap** path.
+
+---
+
+## Results snapshot
+
+Regenerate sims: `make provable && make research && python3 tools/backtest/run_backtest.py`.
+
+| Check | Result |
+|-------|--------|
+| `make provable` | `all_pass: true` — [`docs/research/provable_manifest.json`](docs/research/provable_manifest.json) |
+| Python ↔ Solidity | Parity vector **1136** pips |
+| `getFee` vs swap | `AESFHookFeeAlignmentTest` |
+
+### Local Anvil (`31337`)
+
+| Contract | Address |
+|----------|---------|
+| PoolManager | `0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512` |
+| AESFHook | `0x43F16F09D5B5FB831DaFD75B6537aa71118710C4` |
+| AESFSmoothingModule | `0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0` |
+
+### Simulation (synthetic ticks — not LP PnL)
+
+**Single-seed backtest** ([`docs/backtest_results.json`](docs/backtest_results.json)): base **800** pips → toxic leg **1178**, rebalance **646**, blended avg **942** (+17.8% vs static).
+
+**Multi-seed scenarios** ([`docs/research/scenario_results.json`](docs/research/scenario_results.json)):
+
+| Regime | Toxic avg | Rebalance avg | Directional spread |
+|--------|-----------|---------------|-------------------|
+| toxic_persist | 1268 | 604 | 664 pips |
+| mean_revert | 870 | 770 | 100 pips |
+| impulse | 1109 | 671 | 438 pips |
+
+**Lag study (H2):** [`docs/research/impulse_lag.json`](docs/research/impulse_lag.json)
+
+| Artifact | Path |
+|----------|------|
+| Provable manifest | [`docs/research/provable_manifest.json`](docs/research/provable_manifest.json) |
 | Fee explorer UI | [`demo/index.html`](demo/index.html) |
-| Detailed Phase C/D write-up | [`docs/PHASE_C_AND_D.md`](docs/PHASE_C_AND_D.md) |
+| Research papers map | [`docs/RESEARCH.md`](docs/RESEARCH.md) |
+| Phase C/D details | [`docs/PHASE_C_AND_D.md`](docs/PHASE_C_AND_D.md) |
 
 ---
 
 ## Table of contents
 
-1. [Executive summary](#executive-summary)
-2. [Design goals](#design-goals)
-3. [System context](#system-context)
-4. [Module layout](#module-layout)
-5. [Hook permissions](#hook-permissions)
-6. [On-chain state](#on-chain-state)
-7. [Fee signal pipeline](#fee-signal-pipeline)
-8. [Swap lifecycle](#swap-lifecycle)
-9. [Block fee cache](#block-fee-cache)
-10. [Public API](#public-api)
-11. [Implementation roadmap](#implementation-roadmap)
-12. [Comparison with reference hooks](#comparison-with-reference-hooks)
-13. [Risks and mitigations](#risks-and-mitigations)
-14. [Development](#development)
-15. [Deployment](#deployment)
-16. [Integrator quickstart](#integrator-quickstart)
+1. [Quick start](#quick-start)
+2. [Sepolia live — what we ran](#sepolia-live--what-we-ran)
+3. [Results snapshot](#results-snapshot)
+4. [Executive summary](#executive-summary)
+5. [Design goals](#design-goals)
+6. [System context](#system-context)
+7. [Module layout](#module-layout)
+8. [Hook permissions](#hook-permissions)
+9. [On-chain state](#on-chain-state)
+10. [Fee signal pipeline](#fee-signal-pipeline)
+11. [Swap lifecycle](#swap-lifecycle)
+12. [Block fee cache](#block-fee-cache)
+13. [Public API](#public-api)
+14. [Implementation roadmap](#implementation-roadmap)
+15. [Comparison with reference hooks](#comparison-with-reference-hooks)
+16. [Risks and mitigations](#risks-and-mitigations)
+17. [Development](#development)
+18. [Deployment](#deployment)
+19. [Integrator quickstart](#integrator-quickstart)
 
 ---
 
@@ -200,11 +271,9 @@ Clamp to `[minFeeE6, maxFeeE6]`, return as v4 LP fee with `LPFeeLibrary.OVERRIDE
 
 ![Sequence: beforeSwap fee, swap execution, afterSwap state update](docs/diagrams/swap-sequence.svg)
 
-1. **`beforeSwap`**  Read `slot0` tick; ensure block fee cache; return cached fee for `params.zeroForOne` (or compute on cache miss).
-2. **Pool swap**  Core v4 logic runs; tick and balances change.
-3. **`afterSwap`**  Read post-trade tick; update time-weighted EMA; record impact / block pressure; optionally persist state for next block’s cache.
-
-Hook return delta is **zero** in v1 (no fee skimming inside the hook).
+1. **`beforeSwap`** — Read `slot0` tick; ensure block fee cache; return cached fee for `params.zeroForOne` (or compute on cache miss).
+2. **Pool swap** — Core v4 logic runs; tick and balances change.
+3. **`afterSwap`** — Read post-trade tick; update EMA and block pressure; optional smoothing escrow via `AESFSmoothingModule` (`afterSwapReturnDelta`).
 
 ---
 
@@ -318,7 +387,19 @@ forge build
 forge test
 ```
 
-**14 tests**  fee math, pressure, smoothing reserve math, sustained-toxic backtest, hooked swaps, `getFee` alignment. Phase D: `python3 tools/backtest/run_backtest.py`.
+```bash
+forge test                # 22 pass; optional Sepolia fork test skipped
+forge test --gas-report
+FORK_SEPOLIA=1 forge test --match-contract AESFHookSepoliaSmokeTest
+python3 tools/backtest/run_backtest.py
+```
+
+Covers fee math (fuzz + parity), config validation, pressure, smoothing math, deploy mining, and `getFee` alignment.
+
+```bash
+make quality   # forge test + parity + research + fmt
+make provable  # writes docs/research/provable_manifest.json
+```
 
 **Main contract:** [`src/AESFHook.sol`](src/AESFHook.sol)  
 **Libraries:** [`src/libraries/`](src/libraries/) · **Types:** [`src/types/AESFTypes.sol`](src/types/AESFTypes.sol)
@@ -341,16 +422,17 @@ Deploy in another terminal:
 forge script script/DeployLocal.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
 ```
 
-The script writes the latest deployed addresses to [`deployments/31337.json`](deployments/31337.json). Use those addresses for local testing; do not rely on addresses copied from a previous Anvil session.
+The script writes the latest deployed addresses to [`deployments/31337.json`](deployments/31337.json). Use those addresses for local testing; do not rely on addresses copied from a previous Anvil session. Sepolia: [`deployments/11155111.json`](deployments/11155111.json).
 
 Uses Foundry’s CREATE2 deployer (`0x4e59…`) for mined hook permissions. Override the Anvil key with `ANVIL_DEFAULT_KEY` if needed.
 
 ### Testnet / mainnet (existing PoolManager)
 
+Full steps: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 ```bash
-export PRIVATE_KEY=0x...
-export POOL_MANAGER=0x...
-forge script script/DeployAESF.s.sol --rpc-url $RPC_URL --broadcast
+make sepolia-preflight && make deploy-sepolia
+# PRIVATE_KEY with or without 0x — Makefile normalizes for Forge
 ```
 
 Hook permission bits must match `getHookPermissions()`. After deploy, initialize pools with `LPFeeLibrary.DYNAMIC_FEE_FLAG` and `hooks = AESFHook`.
@@ -384,6 +466,14 @@ MIT (per project plan).
 
 | File | Description |
 |------|-------------|
-| [`README.md`](README.md) | This architecture document |
+| [`README.md`](README.md) | Overview + architecture |
+| [`docs/LIVE_SEPOLIA.md`](docs/LIVE_SEPOLIA.md) | **Sepolia deploy + fork + live pool** (what happened on testnet) |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | Deploy + test + simulation results index |
+| [`docs/research/provable_manifest.json`](docs/research/provable_manifest.json) | Latest `make provable` output |
+| [`docs/backtest_results.json`](docs/backtest_results.json) | Single-seed Python backtest |
+| [`docs/research/scenario_results.json`](docs/research/scenario_results.json) | Multi-seed scenario study |
+| [`deployments/31337.json`](deployments/31337.json) | Last local Anvil deploy |
+| [`deployments/11155111.json`](deployments/11155111.json) | Sepolia hook deploy |
+| [`deployments/11155111_smoke_pool.json`](deployments/11155111_smoke_pool.json) | Sepolia demo pool |
 | [`../projectplan.txt`](../projectplan.txt) | Research report and hybrid spec |
 | [`docs/diagrams/*.svg`](docs/diagrams/) | Architecture diagrams (images) |

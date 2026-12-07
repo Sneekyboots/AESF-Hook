@@ -2,9 +2,9 @@
   "steps": 500,
   "seed": 42,
   "avg_static_fee_e6": 800,
-  "avg_aesf_fee_e6": 874,
-  "avg_toxic_leg_fee_e6": 649,
-  "avg_rebalance_leg_fee_e6": 1150,
-  "aesf_vs_static_bps": 936,
-  "summary": "AESF charges more on toxic legs and less on rebalancing legs vs flat base."
+  "avg_aesf_fee_e6": 942,
+  "avg_toxic_leg_fee_e6": 1178,
+  "avg_rebalance_leg_fee_e6": 646,
+  "aesf_vs_static_bps": 1781,
+  "summary": "AESF charges more on toxic legs and less on rebalancing legs vs flat base (toxic avg 1178 vs rebalance avg 646 pips, base 800)."
 }

@@ -1,0 +1,92 @@
+{
+  "hypothesis": "H2_lag",
+  "base_fee_e6": 800,
+  "impulse_delta_ticks": 80,
+  "fee_block0": 1280,
+  "fee_block1": 1280,
+  "fee_ratio_block1_to_block0": 1.0,
+  "interpretation": "fee_block0 < fee_block1 often indicates lagged signal after jump; oracle-gap hooks charge on block0 using external price.",
+  "series": [
+    {
+      "step": 0,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 0
+    },
+    {
+      "step": 1,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 1
+    },
+    {
+      "step": 2,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 2
+    },
+    {
+      "step": 3,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 3
+    },
+    {
+      "step": 4,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 4
+    },
+    {
+      "step": 5,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 5
+    },
+    {
+      "step": 6,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 6
+    },
+    {
+      "step": 7,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 7
+    },
+    {
+      "step": 8,
+      "tick": 80,
+      "ema": 0,
+      "skew": 80,
+      "pressure": 400,
+      "fee_toxic_leg": 1280,
+      "blocks_since_impulse": 8
+    }
+  ]
+}

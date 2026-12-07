@@ -1,0 +1,16 @@
+{
+  "network": "sepolia",
+  "mode": "live_broadcast",
+  "aesf_hook": "0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4",
+  "currency0": "0x68886918A7c35CA1063aa2e1355727Ab560B3704",
+  "currency1": "0xADAF3B89C151805CC7A2768583976E7e6Df7A315",
+  "pool_id": "0x325e7cf2a71c5d4f79e0fc6523fe4512171fd122611ca6a9843da9b627b1de51",
+  "base_fee_e6": 800,
+  "fee_toxic_e6": 800,
+  "fee_rebalance_e6": 800,
+  "quoted_toxic_e6": 800,
+  "quoted_rebalance_e6": 800,
+  "post_smoke_tick": 1,
+  "post_smoke_ema": 0,
+  "disclaimer": "Test pool on Sepolia - fee pips only, not LP profit."
+}

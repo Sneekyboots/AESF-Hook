@@ -1,0 +1,15 @@
+{
+  "network": "sepolia",
+  "mode": "fork_smoke",
+  "aesf_hook": "0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4",
+  "disclaimer": "Fee pips on test tokens - NOT LP profit, NOT LVR, NOT mainnet TVL.",
+  "base_fee_e6": 800,
+  "swap_count": 10,
+  "avg_toxic_leg_fee_e6": 806,
+  "avg_rebalance_leg_fee_e6": 797,
+  "directional_spread_pips": 9,
+  "aesf_vs_static_bps": 18,
+  "post_drift_tick": 1,
+  "post_drift_ema": 0,
+  "interpretation": "On-chain premium on skew-worsening swaps and discount on rebalance; higher blended fee vs flat base is not LP profit."
+}

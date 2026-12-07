@@ -11,7 +11,21 @@ evm_version = "cancun"
 optimizer_runs = 800
 via_ir = false
 ffi = true
+fuzz = { runs = 512 }
 
-fs_permissions = [{ access = "read-write", path = "./deployments" }]
+gas_reports = ["AESFHook", "AESFSmoothingModule"]
+
+fs_permissions = [
+    { access = "read-write", path = "./deployments" },
+    { access = "read-write", path = "./docs" },
+]
+
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"
+mainnet = "${MAINNET_RPC_URL}"
+
+[etherscan]
+sepolia = { key = "${ETHERSCAN_API_KEY}" }
+mainnet = { key = "${ETHERSCAN_API_KEY}" }
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

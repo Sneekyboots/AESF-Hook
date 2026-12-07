@@ -1,0 +1,10 @@
+{
+  "chainId": 11155111,
+  "description": "Demo pool from script/SepoliaInitAndSmoke.s.sol (mock tokens, not production assets)",
+  "aesfHook": "0x1Ee8E7c8F3C71b50d4fD9Fdbc2829E817cCD50C4",
+  "currency0": "0x68886918A7c35CA1063aa2e1355727Ab560B3704",
+  "currency1": "0xADAF3B89C151805CC7A2768583976E7e6Df7A315",
+  "poolId": "0x325e7cf2a71c5d4f79e0fc6523fe4512171fd122611ca6a9843da9b627b1de51",
+  "initializeTx": "0xadde033ef081e80bc9d2e5ebaa861a09f5200e40dcd10929ac9c25736a030b36",
+  "deployer": "0x3054C6E5f3a374f79a10337d0cBC42C0f58146d1"
+}

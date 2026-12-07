@@ -6,13 +6,13 @@ import {SmoothingReserve} from "../src/libraries/SmoothingReserve.sol";
 import {PoolConfig} from "../src/types/AESFTypes.sol";
 
 contract SmoothingReserveTest is Test {
-    function test_escrowTake_positive_when_premium_and_hot_signal() public {
+    function test_escrowTake_positive_when_premium_and_hot_signal() public pure {
         PoolConfig memory cfg = _cfg();
         uint256 take = SmoothingReserve.escrowTake(cfg.baseFeeE6 + 400, cfg, 40, 0, 30, false, 1e15);
         assertGt(take, 0);
     }
 
-    function test_shouldDrip_when_quiet_and_interval_elapsed() public {
+    function test_shouldDrip_when_quiet_and_interval_elapsed() public pure {
         PoolConfig memory cfg = _cfg();
         assertTrue(SmoothingReserve.shouldDrip(cfg, cfg.quietSignalBps, 0, 100));
     }

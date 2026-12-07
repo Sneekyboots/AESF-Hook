@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-07T03:52:55.903515+00:00",
+  "all_pass": true,
+  "claims_doc": "docs/research/PROVABLE.md",
+  "checks": [
+    {
+      "id": "forge_test",
+      "pass": true,
+      "detail": "22+ tests"
+    },
+    {
+      "id": "python_solidity_parity",
+      "pass": true,
+      "detail": "fee vector 1136"
+    },
+    {
+      "id": "scenario_h1",
+      "pass": true,
+      "detail": "scenario_results.json"
+    },
+    {
+      "id": "forge_fmt",
+      "pass": true,
+      "detail": "formatting"
+    }
+  ],
+  "forge_test_tail": "No files changed, compilation skipped\n\nRan 3 tests for test/AESFConfig.t.sol:AESFConfigTest\n[PASS] test_revert_min_above_max() (gas: 15132)\n[PASS] test_revert_premium_below_one_x() (gas: 15428)\n[PASS] test_validate_accepts_default_shape() (gas: 5566)\nSuite result: ok. 3 passed; 0 failed; 0 skipped; finished in 837.94\u00b5s (208.86\u00b5s CPU time)\n\nRan 1 test for test/ImpactPressure.t.sol:ImpactPressureTest\n[PASS] test_ingestBlockDelta_decays_prior() (gas: 4103)\nSuite result: ok. 1 passed; 0 failed; 0 skipped; finished in 346.86\u00b5s (70.40\u00b5s CPU time)\n\nRan 2 tests for test/SmoothingReserve.t.sol:SmoothingReserveTest\n[PASS] test_escrowTake_positive_when_premium_and_hot_signal() (gas: 5837)\n[PASS] test_shouldDrip_when_quiet_and_interval_elapsed() (gas: 3970)\nSuite result: ok. 2 passed; 0 failed; 0 skipped; finished in 303.16\u00b5s (106.42\u00b5s CPU time)\n\nRan 6 tests for test/AESFHook.t.sol:AESFHookTest\n[PASS] test_dripToLps_noop_without_reserves() (gas: 64507)\n[PASS] test_getFee_returns_both_directions() (gas: 113136)\n[PASS] test_getPoolSnapshot() (gas: 94118)\n[PASS] test_setPoolConfig_reverts_invalid() (gas: 48583)\n[PASS] test_skew_reducing_fee_lower_than_worsening_side() (gas: 601869)\n[PASS] test_smoothing_module_wired_and_readable() (gas: 59399)\nSuite result: ok. 6 passed; 0 failed; 0 skipped; finished in 8.58ms (2.78ms CPU time)\n\nRan 1 test for test/AESFHook.FeeAlignment.t.sol:AESFHookFeeAlignmentTest\n[PASS] test_getFee_matches_lastSwapFee_same_block() (gas: 1188976)\nSuite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.88ms (6.05ms CPU time)\n\nRan 1 test for test/BacktestSimulation.t.sol:BacktestSimulationTest\n[PASS] test_backtest_aesf_beats_static_on_sustained_toxic_flow() (gas: 2405268)\nSuite result: ok. 1 passed; 0 failed; 0 skipped; finished in 14.33ms (13.90ms CPU time)\n\nRan 6 tests for test/AESFFeeMath.t.sol:AESFFeeMathTest\n[PASS] testFuzz_fee_always_within_clamp(int24,int24,int24,bool) (runs: 512, \u03bc: 34318, ~: 34401)\n[PASS] testFuzz_rebalancing_not_above_toxic_when_skewed(int24,bool) (runs: 512, \u03bc: 19701, ~: 19445)\n[PASS] test_clamp_max() (gas: 9958)\n[PASS] test_discount_when_zeroForOne_reduces_positive_skew() (gas: 12507)\n[PASS] test_premium_when_oneForZero_worsens_positive_skew() (gas: 10182)\n[PASS] test_python_parity_vector_200_tick_premium() (gas: 5561)\nSuite result: ok. 6 passed; 0 failed; 0 skipped; finished in 22.66ms (44.09ms CPU time)\n\nRan 2 tests for test/AESFHook.Deploy.t.sol:AESFHookDeployTest\n[PASS] test_fast_deploy_matches_hook_flags() (gas: 19485493)\n[PASS] test_mined_deploy_satisfies_flag_bits() (gas: 132553720)\nSuite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.39s (1.38s CPU time)\n\n\u256d--------------------------+--------+--------+---------\u256e\n| Test Suite               | Passed | Failed | Skipped |\n+======================================================+\n| AESFConfigTest           | 3      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| AESFFeeMathTest          | 6      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| AESFHookDeployTest       | 2      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| AESFHookFeeAlignmentTest | 1      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| AESFHookTest             | 6      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| BacktestSimulationTest   | 1      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| ImpactPressureTest       | 1      | 0      | 0       |\n|--------------------------+--------+--------+---------|\n| SmoothingReserveTest     | 2      | 0      | 0       |\n\u2570--------------------------+--------+--------+---------\u256f\n\n"
+}

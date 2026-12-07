@@ -1,0 +1,51 @@
+{
+  "paper_anchor": "Milionis et al. LVR; Bergault et al. inventory-linear fees; Ogurtsov lag critique",
+  "disclaimer": "lvr_proxy is NOT Milionis LVR; fee sums are NOT LP net PnL",
+  "regimes": [
+    {
+      "regime": "toxic_persist",
+      "description": "Positive drift; swaps tagged toxic ~55%",
+      "seeds": 32,
+      "steps_per_seed": 500,
+      "avg_fee_toxic_mean": 1268,
+      "avg_fee_toxic_p50": 1280,
+      "avg_fee_toxic_p90": 1280,
+      "avg_fee_rebalance_mean": 604,
+      "avg_fee_rebalance_p50": 600,
+      "directional_spread_pips": 664,
+      "aesf_vs_static_bps_mean": 2122,
+      "lvr_proxy_mean": 1553.15,
+      "interpretation": "H1 supported on this scenario: toxic above base, rebalance below."
+    },
+    {
+      "regime": "mean_revert",
+      "description": "Skew mean-reverts; mixed leg types",
+      "seeds": 32,
+      "steps_per_seed": 500,
+      "avg_fee_toxic_mean": 870,
+      "avg_fee_toxic_p50": 868,
+      "avg_fee_toxic_p90": 933,
+      "avg_fee_rebalance_mean": 770,
+      "avg_fee_rebalance_p50": 771,
+      "directional_spread_pips": 100,
+      "aesf_vs_static_bps_mean": 188,
+      "lvr_proxy_mean": 1270.19,
+      "interpretation": "H1 supported on this scenario: toxic above base, rebalance below."
+    },
+    {
+      "regime": "impulse",
+      "description": "One large tick jump at midpoint",
+      "seeds": 32,
+      "steps_per_seed": 500,
+      "avg_fee_toxic_mean": 1109,
+      "avg_fee_toxic_p50": 1155,
+      "avg_fee_toxic_p90": 1280,
+      "avg_fee_rebalance_mean": 671,
+      "avg_fee_rebalance_p50": 652,
+      "directional_spread_pips": 438,
+      "aesf_vs_static_bps_mean": 1394,
+      "lvr_proxy_mean": 6059.44,
+      "interpretation": "H1 supported on this scenario: toxic above base, rebalance below."
+    }
+  ]
+}

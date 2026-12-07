@@ -1,0 +1,9 @@
+{
+  "steps_per_path": 500,
+  "seeds": 32,
+  "seed_offset": 17,
+  "toxic_probability": 0.55,
+  "toxic_probability_mean_revert": 0.45,
+  "step_seconds": 12,
+  "pressure_update_every_steps": 5
+}

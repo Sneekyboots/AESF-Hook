@@ -6,9 +6,9 @@
 |--|--|
 | **Does** | Charge **more** when a swap worsens inventory skew, **less** when it rebalances; expose fees via **`getFee`** for aggregators |
 | **Does not** | Pay the hook owner, guarantee LP profit, or remove LVR by itself |
-| **Status** | **Sepolia deployed + smoke-tested** · 22 Forge tests · **not audited** · not mainnet-ready |
+| **Status** | **v1.1.0** · Sepolia deployed + smoke-tested · 22 Forge tests · **not audited** · not mainnet-ready |
 
-Research: [`projectplan.txt`](../projectplan.txt) · Deploy: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · All numbers: [`docs/RESULTS.md`](docs/RESULTS.md)
+Research: [`projectplan.txt`](projectplan.txt) · Deploy: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · All numbers: [`docs/RESULTS.md`](docs/RESULTS.md)
 
 ---
 
@@ -475,5 +475,5 @@ MIT (per project plan).
 | [`deployments/31337.json`](deployments/31337.json) | Last local Anvil deploy |
 | [`deployments/11155111.json`](deployments/11155111.json) | Sepolia hook deploy |
 | [`deployments/11155111_smoke_pool.json`](deployments/11155111_smoke_pool.json) | Sepolia demo pool |
-| [`../projectplan.txt`](../projectplan.txt) | Research report and hybrid spec |
+| [`projectplan.txt`](projectplan.txt) | Research report and hybrid spec |
 | [`docs/diagrams/*.svg`](docs/diagrams/) | Architecture diagrams (images) |

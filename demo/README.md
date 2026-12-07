@@ -8,7 +8,7 @@ Static UI mirroring `AESFFeeMath` + smoothing rules (offline).
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`.
+Open `http://localhost:8080`. Use **▶ Toxic week** for an animated before/after (static vs AESF fees) and LP range visualization.
 
 ## Live (GitHub Pages)
 

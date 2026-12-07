@@ -21,416 +21,489 @@
       --rebal-bg: #dff5ec;
       --ema-line: #4a6fa5;
       --tick-line: #1a1a1a;
+      --static: #888;
       --shadow: 4px 4px 0 var(--ink);
       --shadow-lg: 6px 6px 0 var(--ink);
-      --radius: 2px;
       --font: "DM Sans", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, monospace;
       --hand: "Patrick Hand", cursive;
     }
 
-  *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: var(--font);
-    color: var(--ink);
-    background-color: var(--bg);
-    background-image: radial-gradient(circle, var(--bg-dots) 1px, transparent 1px);
-    background-size: 18px 18px;
-    line-height: 1.45;
-  }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(circle, var(--bg-dots) 1px, transparent 1px);
+      background-size: 18px 18px;
+      line-height: 1.45;
+    }
 
-  .wrap {
-    max-width: 72rem;
-    margin: 0 auto;
-    padding: 1.5rem 1.25rem 3rem;
-  }
+    .wrap { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
 
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.75rem;
-  }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
 
-  .brand h1 {
-    margin: 0;
-    font-size: clamp(1.75rem, 4vw, 2.35rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
 
-  .brand h1 span {
-    display: inline-block;
-    background: linear-gradient(180deg, transparent 55%, var(--highlight) 55%);
-    padding: 0 0.15em;
-  }
+    .brand h1 span {
+      display: inline-block;
+      background: linear-gradient(180deg, transparent 55%, var(--highlight) 55%);
+      padding: 0 0.15em;
+    }
 
-  .scribble {
-    font-family: var(--hand);
-    font-size: 1.05rem;
-    margin: 0.5rem 0 0;
-    transform: rotate(-0.5deg);
-  }
+    .scribble {
+      font-family: var(--hand);
+      font-size: 1.05rem;
+      margin: 0.5rem 0 0;
+      transform: rotate(-0.5deg);
+    }
 
-  .badge {
-    font-family: var(--hand);
-    font-size: 0.95rem;
-    background: var(--highlight-soft);
-    border: 2.5px solid var(--ink);
-    padding: 0.35rem 0.85rem;
-    box-shadow: var(--shadow);
-  }
+    .badge {
+      font-family: var(--hand);
+      font-size: 0.95rem;
+      background: var(--highlight-soft);
+      border: 2.5px solid var(--ink);
+      padding: 0.35rem 0.85rem;
+      box-shadow: var(--shadow);
+    }
 
-  .grid-main {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
 
-  @media (min-width: 900px) {
-    .grid-main { grid-template-columns: 1.15fr 1fr; align-items: start; }
-  }
+    @media (min-width: 900px) {
+      .grid-main { grid-template-columns: 1.15fr 1fr; align-items: start; }
+    }
 
-  .panel {
-    background: var(--card);
-    border: 2.5px solid var(--ink);
-    box-shadow: var(--shadow-lg);
-    padding: 1.25rem 1.35rem;
-  }
+    .panel {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      box-shadow: var(--shadow-lg);
+      padding: 1.25rem 1.35rem;
+    }
 
-  .panel h2 {
-    margin: 0 0 1rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-  }
+    .panel h2 {
+      margin: 0 0 1rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
 
-  /* —— Tick ladder —— */
-  .tick-stage {
-    position: relative;
-    border: 2.5px solid var(--ink);
-    background: #fffef9;
-    min-height: 320px;
-    padding: 1rem 0.5rem 1rem 3.5rem;
-    overflow: hidden;
-  }
+    .panel-full { margin-top: 1.25rem; }
 
-  .tick-stage::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent,
-      transparent 23px,
-      rgba(26, 26, 26, 0.06) 23px,
-      rgba(26, 26, 26, 0.06) 24px
-    );
-    pointer-events: none;
-  }
+    .story-lead {
+      font-family: var(--hand);
+      font-size: 1.15rem;
+      margin: 0 0 1rem;
+      line-height: 1.4;
+      min-height: 3.2rem;
+    }
 
-  .tick-rail {
-    position: absolute;
-    left: 1.75rem;
-    top: 1rem;
-    bottom: 1rem;
-    width: 3px;
-    background: var(--ink);
-    border-radius: 1px;
-  }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
 
-  .tick-zero {
-    position: absolute;
-    left: 0.65rem;
-    top: 50%;
-    transform: translateY(-50%);
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    font-weight: 600;
-    background: var(--highlight);
-    border: 2px solid var(--ink);
-    padding: 0.1rem 0.35rem;
-  }
+    .btn {
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.5rem 0.85rem;
+      border: 2.5px solid var(--ink);
+      background: var(--highlight);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
 
-  .marker {
-    position: absolute;
-    left: 1.1rem;
-    right: 0.75rem;
-    height: 0;
-    transition: top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
-    pointer-events: none;
-  }
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn.secondary { background: #fff; }
 
-  .marker-ema {
-    z-index: 2;
-  }
+    .lp-viz {
+      border: 2.5px solid var(--ink);
+      background: #fffef9;
+      padding: 0.75rem 1rem 1rem;
+      margin-bottom: 1rem;
+    }
 
-  .marker-ema::before {
-    content: "";
-    position: absolute;
-    left: 0.5rem;
-    right: 0;
-    top: 0;
-    height: 3px;
-    background: var(--ema-line);
-    border-radius: 1px;
-  }
+    .lp-viz .caption {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
 
-  .marker-ema .label {
-    position: absolute;
-    left: 0;
-    top: -1.35rem;
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--ema-line);
-    white-space: nowrap;
-  }
+    .lp-track {
+      position: relative;
+      height: 2.5rem;
+      background: repeating-linear-gradient(90deg, #eee 0, #eee 1px, transparent 1px, transparent 24px);
+      border: 2px solid var(--ink);
+    }
 
-  .marker-tick {
-    z-index: 3;
-  }
+    .lp-range {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      background: var(--rebal-bg);
+      border: 2px dashed var(--rebal);
+      border-radius: 1px;
+    }
 
-  .marker-tick::before {
-    content: "";
-    position: absolute;
-    left: 0.5rem;
-    right: 0;
-    top: 0;
-    height: 4px;
-    background: var(--tick-line);
-    box-shadow: 0 0 0 2px var(--card);
-  }
+    .lp-marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: calc(100% + 8px);
+      transform: translateX(-2px);
+    }
 
-  .marker-tick .label {
-    position: absolute;
-    right: 0;
-    top: -1.5rem;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: var(--ink);
-    color: var(--card);
-    padding: 0.15rem 0.45rem;
-    border: 2px solid var(--ink);
-  }
+    .lp-marker.tick { background: var(--ink); z-index: 2; }
+    .lp-marker.ema { background: var(--ema-line); width: 3px; z-index: 1; }
 
-  .skew-band {
-    position: absolute;
-    left: 2.5rem;
-    right: 1rem;
-    width: auto;
-    min-height: 4px;
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--highlight-soft),
-      var(--highlight-soft) 6px,
-      var(--highlight) 6px,
-      var(--highlight) 12px
-    );
-    border: 2px dashed var(--ink);
-    opacity: 0.85;
-    z-index: 1;
-    transition: top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
-      height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
-    pointer-events: none;
-  }
+    .lp-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+    }
 
-  .skew-readout {
-    margin-top: 0.85rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    font-family: var(--mono);
-    font-size: 0.8rem;
-  }
+    .chart-wrap {
+      border: 2.5px solid var(--ink);
+      background: #fff;
+      padding: 0.35rem;
+      margin-bottom: 1rem;
+    }
 
-  .skew-readout strong {
-    font-weight: 600;
-    background: var(--highlight);
-    padding: 0.1rem 0.35rem;
-    border: 1.5px solid var(--ink);
-  }
+    #storyChart { width: 100%; height: auto; display: block; }
 
-  /* —— Sliders —— */
-  .controls { display: flex; flex-direction: column; gap: 1.1rem; }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      margin-top: 0.35rem;
+    }
 
-  .ctrl label {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-size: 0.82rem;
-    font-weight: 600;
-    margin-bottom: 0.4rem;
-  }
+    .chart-legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 3px;
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
 
-  .ctrl label span.val {
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    background: var(--highlight-soft);
-    border: 2px solid var(--ink);
-    padding: 0.05rem 0.4rem;
-    min-width: 2.5rem;
-    text-align: center;
-  }
+    .leg-tick::before { background: var(--ink); }
+    .leg-ema::before { background: var(--ema-line); }
+    .leg-skew::before { background: var(--highlight); height: 8px; }
+    .leg-static::before { background: var(--static); }
+    .leg-aesf::before { background: var(--toxic); }
 
-  input[type="range"] {
-    -webkit-appearance: none;
-    width: 100%;
-    height: 10px;
-    background: #fff;
-    border: 2.5px solid var(--ink);
-    border-radius: 0;
-  }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
 
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 22px;
-    height: 22px;
-    background: var(--highlight);
-    border: 2.5px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
-    cursor: grab;
-  }
+    @media (max-width: 560px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
 
-  input[type="range"]::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
-    background: var(--highlight);
-    border: 2.5px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
-    cursor: grab;
-    border-radius: 0;
-  }
+    .compare-card {
+      border: 2.5px solid var(--ink);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
+    }
 
-  .config-toggle {
-    margin-top: 0.5rem;
-    font-family: var(--hand);
-    font-size: 1.05rem;
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid var(--ink);
-    cursor: pointer;
-    color: var(--ink);
-    padding: 0.2rem 0;
-  }
+    .compare-card.before { background: #f5f5f5; }
+    .compare-card.after { background: var(--highlight-soft); }
 
-  .config-panel {
-    display: none;
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 2px dashed var(--ink);
-  }
+    .compare-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
 
-  .config-panel.open { display: block; }
+    .compare-card .big {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
 
-  /* —— Fee cards —— */
-  .fee-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
+    .compare-card p {
+      margin: 0.4rem 0 0;
+      font-size: 0.78rem;
+    }
 
-  @media (max-width: 520px) {
-    .fee-row { grid-template-columns: 1fr; }
-  }
+    .tick-stage {
+      position: relative;
+      border: 2.5px solid var(--ink);
+      background: #fffef9;
+      min-height: 320px;
+      padding: 1rem 0.5rem 1rem 3.5rem;
+      overflow: hidden;
+    }
 
-  .fee-card {
-    border: 2.5px solid var(--ink);
-    padding: 1rem 1rem 0.85rem;
-    box-shadow: var(--shadow);
-    transition: transform 0.2s ease;
-  }
+    .tick-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 23px,
+        rgba(26, 26, 26, 0.06) 23px,
+        rgba(26, 26, 26, 0.06) 24px
+      );
+      pointer-events: none;
+    }
 
-  .fee-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+    .tick-rail {
+      position: absolute;
+      left: 1.75rem;
+      top: 1rem;
+      bottom: 1rem;
+      width: 3px;
+      background: var(--ink);
+    }
 
-  .fee-card.toxic { background: var(--toxic-bg); }
-  .fee-card.rebal { background: var(--rebal-bg); }
-  .fee-card.neutral { background: var(--card); }
+    .tick-zero {
+      position: absolute;
+      left: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      background: var(--highlight);
+      border: 2px solid var(--ink);
+      padding: 0.1rem 0.35rem;
+    }
 
-  .fee-card .dir {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    margin-bottom: 0.35rem;
-  }
+    .marker {
+      position: absolute;
+      left: 1.1rem;
+      right: 0.75rem;
+      height: 0;
+      transition: top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+      pointer-events: none;
+    }
 
-  .fee-card .pct {
-    font-family: var(--mono);
-    font-size: clamp(1.5rem, 4vw, 2rem);
-    font-weight: 600;
-    line-height: 1;
-    margin: 0.25rem 0;
-  }
+    .marker-ema::before {
+      content: "";
+      position: absolute;
+      left: 0.5rem;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: var(--ema-line);
+    }
 
-  .fee-card .tag {
-    font-family: var(--hand);
-    font-size: 1rem;
-    margin-top: 0.35rem;
-  }
+    .marker-ema .label {
+      position: absolute;
+      left: 0;
+      top: -1.35rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ema-line);
+    }
 
-  .signal-bar {
-    margin: 1rem 0;
-    height: 1.25rem;
-    border: 2.5px solid var(--ink);
-    background: #fff;
-    position: relative;
-    overflow: hidden;
-  }
+    .marker-tick { z-index: 3; }
 
-  .signal-fill {
-    height: 100%;
-    background: var(--ink);
-    width: 0%;
-    transition: width 0.3s ease;
-  }
+    .marker-tick::before {
+      content: "";
+      position: absolute;
+      left: 0.5rem;
+      right: 0;
+      top: 0;
+      height: 4px;
+      background: var(--tick-line);
+      box-shadow: 0 0 0 2px var(--card);
+    }
 
-  .signal-label {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    font-weight: 600;
-    mix-blend-mode: difference;
-    color: #fff;
-  }
+    .marker-tick .label {
+      position: absolute;
+      right: 0;
+      top: -1.5rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--ink);
+      color: var(--card);
+      padding: 0.15rem 0.45rem;
+      border: 2px solid var(--ink);
+    }
 
-  .escrow-note {
-    font-size: 0.8rem;
-    padding: 0.65rem 0.75rem;
-    border: 2px solid var(--ink);
-    background: #fff;
-    font-family: var(--hand);
-    font-size: 1.05rem;
-    line-height: 1.35;
-  }
+    .skew-band {
+      position: absolute;
+      left: 2.5rem;
+      right: 1rem;
+      min-height: 4px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--highlight-soft),
+        var(--highlight-soft) 6px,
+        var(--highlight) 6px,
+        var(--highlight) 12px
+      );
+      border: 2px dashed var(--ink);
+      z-index: 1;
+      transition: top 0.35s ease, height 0.35s ease;
+      pointer-events: none;
+    }
 
-  footer {
-    margin-top: 2rem;
-    font-size: 0.75rem;
-    opacity: 0.85;
-    max-width: 42rem;
-  }
+    .skew-readout {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
 
-  footer code {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    background: var(--card);
-    border: 1px solid var(--ink);
-    padding: 0.1rem 0.25rem;
-  }
+    .skew-readout strong {
+      font-weight: 600;
+      background: var(--highlight);
+      padding: 0.1rem 0.35rem;
+      border: 1.5px solid var(--ink);
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 1.1rem; }
+
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .ctrl label span.val {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: var(--highlight-soft);
+      border: 2px solid var(--ink);
+      padding: 0.05rem 0.4rem;
+      min-width: 2.5rem;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      background: var(--highlight);
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: grab;
+    }
+
+    .config-toggle {
+      margin-top: 0.5rem;
+      font-family: var(--hand);
+      font-size: 1.05rem;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--ink);
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .config-panel { display: none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 2px dashed var(--ink); }
+    .config-panel.open { display: block; }
+
+    .fee-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 520px) { .fee-row { grid-template-columns: 1fr; } }
+
+    .fee-card {
+      border: 2.5px solid var(--ink);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .fee-card.toxic { background: var(--toxic-bg); }
+    .fee-card.rebal { background: var(--rebal-bg); }
+    .fee-card.neutral { background: var(--card); }
+
+    .fee-card .dir { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+    .fee-card .pct { font-family: var(--mono); font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 600; }
+    .fee-card .tag { font-family: var(--hand); font-size: 1rem; }
+
+    .signal-bar {
+      margin: 1rem 0;
+      height: 1.25rem;
+      border: 2.5px solid var(--ink);
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .signal-fill { height: 100%; background: var(--ink); width: 0%; transition: width 0.3s ease; }
+
+    .signal-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      mix-blend-mode: difference;
+      color: #fff;
+    }
+
+    .escrow-note {
+      padding: 0.65rem 0.75rem;
+      border: 2px solid var(--ink);
+      background: #fff;
+      font-family: var(--hand);
+      font-size: 1.05rem;
+    }
+
+    .disclaimer-small {
+      font-size: 0.7rem;
+      opacity: 0.9;
+      margin-top: 0.75rem;
+    }
+
+    footer { margin-top: 2rem; font-size: 0.75rem; opacity: 0.85; max-width: 44rem; }
+    footer code { font-family: var(--mono); font-size: 0.72rem; background: var(--card); border: 1px solid var(--ink); padding: 0.1rem 0.25rem; }
   </style>
 </head>
 <body>
@@ -438,82 +511,123 @@
     <header>
       <div class="brand">
         <h1>AESF-H <span>Tick & Fee</span></h1>
-        <p class="scribble">* directional fees from inventory skew + pressure — no oracle *</p>
+        <p class="scribble">* you put liquidity in a pool — this hook changes who pays more when price drifts *</p>
       </div>
       <div class="badge">offline · mirrors AESFFeeMath</div>
     </header>
 
-    <div class="grid-main">
+    <section class="panel panel-full">
+      <h2>Your liquidity · before vs after the hook</h2>
+      <p class="story-lead" id="storyLead">
+        Press play: you deposit around the current price (green band). Traders arrive. See fees collected on
+        <em>toxic</em> flow with a normal pool vs with AESF-H.
+      </p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnToxic">▶ Toxic week (price runs away)</button>
+        <button type="button" class="btn" id="btnRevert">▶ Then rebalance</button>
+        <button type="button" class="btn secondary" id="btnReset">Reset</button>
+      </div>
+
+      <div class="lp-viz">
+        <div class="caption">You deposited liquidity in this range</div>
+        <div class="lp-track" id="lpTrack">
+          <div class="lp-range" id="lpRange"></div>
+          <div class="lp-marker ema" id="lpEmaMark"></div>
+          <div class="lp-marker tick" id="lpTickMark"></div>
+        </div>
+        <div class="lp-legend">
+          <span>Green = where you LP’d (around start price)</span>
+          <span>Blue = pool “comfort” (slow EMA)</span>
+          <span>Black = price now</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="storyChart" width="760" height="300" role="img" aria-label="Scenario chart"></canvas>
+        <div class="chart-legend">
+          <span class="leg-tick">Price (tick)</span>
+          <span class="leg-ema">Slow EMA</span>
+          <span class="leg-skew">Skew (stretch)</span>
+          <span class="leg-static">Cum. fees · static pool</span>
+          <span class="leg-aesf">Cum. fees · AESF on toxic swaps</span>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card before">
+          <h3>Before · static 0.08% fee</h3>
+          <div class="big" id="sumStatic">—</div>
+          <p>Every swap pays the same. Toxic arbs pay no premium when they push price against you.</p>
+        </div>
+        <div class="compare-card after">
+          <h3>After · AESF-H hook</h3>
+          <div class="big" id="sumAesf">—</div>
+          <p>Higher fee on trades that <strong>worsen</strong> skew; lower when they <strong>rebalance</strong>. Same synthetic volume — illustration only.</p>
+        </div>
+      </div>
+      <p class="disclaimer-small">
+        Cumulative bars sum <strong>swap fee units</strong> on scripted trades — not USD profit, not LVR, not a mainnet guarantee.
+      </p>
+    </section>
+
+    <div class="grid-main" style="margin-top: 1.25rem">
       <section class="panel">
-        <h2>Tick ladder</h2>
-        <div class="tick-stage" id="tickStage" aria-hidden="true">
+        <h2>Tick ladder (live)</h2>
+        <div class="tick-stage" id="tickStage">
           <div class="tick-rail"></div>
           <span class="tick-zero">0</span>
           <div class="skew-band" id="skewBand"></div>
-          <div class="marker marker-ema" id="markerEma">
-            <span class="label">slow EMA</span>
-          </div>
-          <div class="marker marker-tick" id="markerTick">
-            <span class="label" id="tickLabel">tick 30</span>
-          </div>
+          <div class="marker marker-ema" id="markerEma"><span class="label">slow EMA</span></div>
+          <div class="marker marker-tick" id="markerTick"><span class="label" id="tickLabel">tick 0</span></div>
         </div>
         <div class="skew-readout" id="skewReadout"></div>
-
         <div class="controls" style="margin-top: 1.25rem">
           <div class="ctrl">
-            <label>Current tick <span class="val" id="tickVal">30</span></label>
-            <input id="tick" type="range" min="-120" max="120" value="30" aria-label="Current tick" />
+            <label>Current tick <span class="val" id="tickVal">0</span></label>
+            <input id="tick" type="range" min="-120" max="120" value="0" />
           </div>
           <div class="ctrl">
-            <label>Slow EMA tick <span class="val" id="emaVal">0</span></label>
-            <input id="ema" type="range" min="-120" max="120" value="0" aria-label="Slow EMA tick" />
+            <label>Slow EMA <span class="val" id="emaVal">0</span></label>
+            <input id="ema" type="range" min="-120" max="120" value="0" />
           </div>
           <div class="ctrl">
-            <label>Block pressure <span class="val" id="presVal">0</span></label>
-            <input id="pressure" type="range" min="-40" max="40" value="0" aria-label="Pressure" />
+            <label>Pressure <span class="val" id="presVal">0</span></label>
+            <input id="pressure" type="range" min="-40" max="40" value="0" />
           </div>
         </div>
       </section>
 
       <section class="panel">
-        <h2>Directional fees</h2>
+        <h2>Directional fees now</h2>
         <div class="fee-row" id="feeRow"></div>
-
-        <p style="margin:0 0 0.35rem;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em">
-          Combined signal
-        </p>
+        <p style="margin:0 0 0.35rem;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em">Combined signal</p>
         <div class="signal-bar">
           <div class="signal-fill" id="signalFill"></div>
           <span class="signal-label" id="signalLabel">0 bps</span>
         </div>
-
-        <button type="button" class="config-toggle" id="configToggle" aria-expanded="false">
-          ↳ tweak pool config
-        </button>
+        <button type="button" class="config-toggle" id="configToggle">↳ tweak pool config</button>
         <div class="config-panel" id="configPanel">
           <div class="controls">
             <div class="ctrl">
-              <label>Base fee (pips) <span class="val" id="baseVal">800</span></label>
+              <label>Base (pips) <span class="val" id="baseVal">800</span></label>
               <input id="base" type="range" min="300" max="2000" value="800" />
             </div>
             <div class="ctrl">
-              <label>Premium mul (bps) <span class="val" id="premVal">16000</span></label>
+              <label>Premium (bps) <span class="val" id="premVal">16000</span></label>
               <input id="prem" type="range" min="10000" max="25000" value="16000" />
             </div>
             <div class="ctrl">
-              <label>Escrow (bps) <span class="val" id="escVal">3000</span></label>
+              <label>Escrow <span class="val" id="escVal">3000</span></label>
               <input id="escrow" type="range" min="0" max="5000" value="3000" />
             </div>
           </div>
         </div>
-
         <div class="escrow-note" id="escrowNote" style="margin-top: 1rem"></div>
       </section>
     </div>
 
     <footer>
-      On-chain quotes: <code>getFee</code> / <code>getPoolSnapshot</code>.
-      Fee pips here are educational — not LP PnL.
+      On-chain: <code>getFee</code> / <code>getPoolSnapshot</code>.
       <a href="https://github.com/Sneekyboots/AESF-Hook" style="color:inherit">Repo</a>
     </footer>
   </div>
@@ -522,6 +636,8 @@
     const BPS = 10000;
     const TICK_MIN = -120;
     const TICK_MAX = 120;
+    const PRESSURE_DECAY = 0.85;
+    const EMA_ALPHA = 0.12;
 
     function reduces(zfo, skew) {
       if (!skew) return false;
@@ -551,34 +667,63 @@
     }
 
     function tickToPercent(t) {
-      return ((TICK_MAX - t) / (TICK_MAX - TICK_MIN)) * 100;
+      return ((t - TICK_MIN) / (TICK_MAX - TICK_MIN)) * 100;
+    }
+
+    function getConfig() {
+      return {
+        base: +document.getElementById("base").value,
+        prem: +document.getElementById("prem").value,
+        esc: +document.getElementById("escrow").value,
+      };
+    }
+
+    function setSliders(tick, ema, pressure, fromAnim) {
+      document.getElementById("tick").value = tick;
+      document.getElementById("ema").value = Math.round(ema);
+      document.getElementById("pressure").value = Math.round(pressure);
+      if (!fromAnim) render();
+      else render(tick, Math.round(ema), Math.round(pressure));
     }
 
     function updateLadder(tick, ema) {
       const stage = document.getElementById("tickStage");
       const padTop = 16;
-      const padBot = 16;
-      const h = stage.clientHeight - padTop - padBot;
-
+      const h = stage.clientHeight - padTop - 16;
       const place = (el, value) => {
-        const pct = tickToPercent(value);
-        const y = padTop + (pct / 100) * h;
-        el.style.top = y + "px";
+        const pct = ((TICK_MAX - value) / (TICK_MAX - TICK_MIN)) * 100;
+        el.style.top = padTop + (pct / 100) * h + "px";
       };
-
       place(document.getElementById("markerTick"), tick);
       place(document.getElementById("markerEma"), ema);
-
       const band = document.getElementById("skewBand");
-      const y1 = tickToPercent(tick);
-      const y2 = tickToPercent(ema);
-      const topPct = Math.min(y1, y2);
-      const botPct = Math.max(y1, y2);
-      band.style.top = padTop + (topPct / 100) * h + "px";
-      band.style.height = Math.max(4, ((botPct - topPct) / 100) * h) + "px";
+      const y1 = ((TICK_MAX - tick) / (TICK_MAX - TICK_MIN)) * 100;
+      const y2 = ((TICK_MAX - ema) / (TICK_MAX - TICK_MIN)) * 100;
+      band.style.top = padTop + (Math.min(y1, y2) / 100) * h + "px";
+      band.style.height = Math.max(4, (Math.abs(y1 - y2) / 100) * h) + "px";
       band.style.display = tick === ema ? "none" : "block";
-
       document.getElementById("tickLabel").textContent = "tick " + tick;
+    }
+
+    function updateLpTrack(tick, ema, lpCenter, lpWidth) {
+      const pct = (v) => tickToPercent(v) + "%";
+      document.getElementById("lpTickMark").style.left = pct(tick);
+      document.getElementById("lpEmaMark").style.left = pct(ema);
+      const half = lpWidth / 2;
+      const wPct = (lpWidth / (TICK_MAX - TICK_MIN)) * 100;
+      document.getElementById("lpRange").style.left = pct(lpCenter - half);
+      document.getElementById("lpRange").style.width = wPct + "%";
+    }
+
+    function toxicSwapZfo(skew) {
+      if (skew > 0) return false;
+      if (skew < 0) return true;
+      return true;
+    }
+    function rebalSwapZfo(skew) {
+      if (skew > 0) return true;
+      if (skew < 0) return false;
+      return true;
     }
 
     function feeCardClass(zfo, skew) {
@@ -588,13 +733,11 @@
       return "neutral";
     }
 
-    function render() {
-      const tick = +document.getElementById("tick").value;
-      const ema = +document.getElementById("ema").value;
-      const pressure = +document.getElementById("pressure").value;
-      const base = +document.getElementById("base").value;
-      const prem = +document.getElementById("prem").value;
-      const esc = +document.getElementById("escrow").value;
+    function render(tickOpt, emaOpt, presOpt) {
+      const tick = tickOpt ?? +document.getElementById("tick").value;
+      const ema = emaOpt ?? +document.getElementById("ema").value;
+      const pressure = presOpt ?? +document.getElementById("pressure").value;
+      const { base, prem, esc } = getConfig();
 
       document.getElementById("tickVal").textContent = tick;
       document.getElementById("emaVal").textContent = ema;
@@ -610,58 +753,299 @@
 
       updateLadder(tick, ema);
 
-      const skewDir = skew > 0 ? "token0 heavy ↑" : skew < 0 ? "token0 light ↓" : "balanced";
+      const skewDir = skew > 0 ? "stretched ↑" : skew < 0 ? "stretched ↓" : "balanced";
       document.getElementById("skewReadout").innerHTML =
-        "skew <strong>" +
-        (skew > 0 ? "+" : "") +
-        skew +
-        "</strong> · " +
-        skewDir +
-        " · pressure <strong>" +
-        (pressure > 0 ? "+" : "") +
-        pressure +
-        "</strong>";
+        `skew <strong>${skew > 0 ? "+" : ""}${skew}</strong> · ${skewDir} · pressure <strong>${pressure}</strong>`;
 
       const zfoClass = feeCardClass(true, skew);
       const ofzClass = feeCardClass(false, skew);
-      const zfoTag =
-        zfoClass === "toxic" ? "worsens inventory" : zfoClass === "rebal" ? "rebalances" : "neutral path";
-      const ofzTag =
-        ofzClass === "toxic" ? "worsens inventory" : ofzClass === "rebal" ? "rebalances" : "neutral path";
-
       document.getElementById("feeRow").innerHTML = `
         <article class="fee-card ${zfoClass}">
-          <div class="dir">zeroForOne · sell token0</div>
+          <div class="dir">sell token0</div>
           <div class="pct">${(zfo / 1e4).toFixed(3)}%</div>
-          <div class="tag">${zfoTag}</div>
+          <div class="tag">${zfoClass === "toxic" ? "worsens pool" : zfoClass === "rebal" ? "helps pool" : "neutral"}</div>
         </article>
         <article class="fee-card ${ofzClass}">
-          <div class="dir">oneForZero · buy token0</div>
+          <div class="dir">buy token0</div>
           <div class="pct">${(ofz / 1e4).toFixed(3)}%</div>
-          <div class="tag">${ofzTag}</div>
+          <div class="tag">${ofzClass === "toxic" ? "worsens pool" : ofzClass === "rebal" ? "helps pool" : "neutral"}</div>
         </article>
       `;
 
       document.getElementById("signalFill").style.width = Math.min(100, (comb / BPS) * 100) + "%";
-      document.getElementById("signalLabel").textContent = comb + " / " + BPS + " bps signal";
+      document.getElementById("signalLabel").textContent = comb + " / 10000 bps";
 
-      const escrowNote =
+      document.getElementById("escrowNote").textContent =
         esc > 0 && worsens(true, skew) && comb >= 4000 && zfo > base
-          ? "Smoothing escrow would skim excess on hot premium swaps (~" +
-            (((zfo - base) / 1e4) * esc) / 100 +
-            "% of notional above base)."
-          : "Escrow idle — quiet signal, rebalancing leg, or escrow off.";
-      document.getElementById("escrowNote").textContent = escrowNote;
+          ? "Escrow would skim on hot premium swaps."
+          : "Escrow idle on this state.";
     }
 
-    document.getElementById("configToggle").addEventListener("click", () => {
-      const p = document.getElementById("configPanel");
-      const open = p.classList.toggle("open");
-      document.getElementById("configToggle").setAttribute("aria-expanded", open);
+    /* —— Scenario chart —— */
+    const canvas = document.getElementById("storyChart");
+    const ctx = canvas.getContext("2d");
+    let animTimer = null;
+    let chartSeries = null;
+    const LP_CENTER = 0;
+    const LP_WIDTH = 50;
+
+    function drawChart(series, highlightIdx) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = { l: 44, r: 12, t: 14, b: 22 };
+      const n = series.tick.length;
+      if (n < 2) return;
+
+      ctx.fillStyle = "#fffef9";
+      ctx.fillRect(0, 0, W, H);
+
+      const maxCum = Math.max(series.cumStatic[n - 1], series.cumAesfToxic[n - 1], 1);
+      const maxSkew = Math.max(...series.skew.map((s) => Math.abs(s)), 1);
+      const x = (i) => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
+
+      const regions = [
+        { y0: pad.t, y1: H * 0.38, label: "Price" },
+        { y0: H * 0.4, y1: H * 0.58, label: "Skew" },
+        { y0: H * 0.62, y1: H - pad.b, label: "Fees earned (illustrative)" },
+      ];
+
+      ctx.strokeStyle = "#ddd";
+      ctx.font = "10px IBM Plex Mono, monospace";
+      regions.forEach((r) => {
+        ctx.strokeRect(pad.l, r.y0, W - pad.l - pad.r, r.y1 - r.y0);
+        ctx.fillStyle = "#666";
+        ctx.fillText(r.label, pad.l + 4, r.y0 + 11);
+      });
+
+      const yTick = (v) => {
+        const r = regions[0];
+        const t = (v - TICK_MIN) / (TICK_MAX - TICK_MIN);
+        return r.y1 - t * (r.y1 - r.y0);
+      };
+      const ySkew = (v) => {
+        const r = regions[1];
+        const mid = (r.y0 + r.y1) / 2;
+        return mid - (v / maxSkew) * ((r.y1 - r.y0) / 2 - 4);
+      };
+      const yCum = (v) => {
+        const r = regions[2];
+        return r.y1 - (v / maxCum) * (r.y1 - r.y0 - 4);
+      };
+
+      function polyline(arr, yfn, color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width || 2;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const px = x(i);
+          const py = yfn(arr[i]);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      polyline(series.tick, yTick, "#1a1a1a", 2.5);
+      polyline(series.ema, yTick, "#4a6fa5", 2);
+      polyline(series.skew, ySkew, "#c9a227", 2);
+      polyline(series.cumStatic, yCum, "#888", 2);
+      polyline(series.cumAesfToxic, yCum, "#e85d4c", 2.5);
+
+      if (highlightIdx != null && highlightIdx < n) {
+        const hx = x(highlightIdx);
+        ctx.strokeStyle = "rgba(26,26,26,0.25)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.t);
+        ctx.lineTo(hx, H - pad.b);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    function stepEma(ema, tick) {
+      return ema + (tick - ema) * EMA_ALPHA;
+    }
+    function stepPressure(p, tickDelta) {
+      return Math.max(-40, Math.min(40, Math.floor(p * PRESSURE_DECAY + tickDelta * 0.6)));
+    }
+
+    /** Each step: tick moves; assume one swap in toxic direction when skew ≠ 0 */
+    function simulateSeries(phases) {
+      const { base, prem } = getConfig();
+      const series = {
+        tick: [],
+        ema: [],
+        pressure: [],
+        skew: [],
+        cumStatic: [],
+        cumAesfToxic: [],
+      };
+      let tick = 0;
+      let ema = 0;
+      let pressure = 0;
+      let cumS = 0;
+      let cumT = 0;
+
+      for (const phase of phases) {
+        for (let i = 0; i < phase.steps; i++) {
+          const prev = tick;
+          tick = Math.max(TICK_MIN, Math.min(TICK_MAX, tick + phase.delta));
+          const tickDelta = tick - prev;
+          ema = stepEma(ema, tick);
+          pressure = stepPressure(pressure, tickDelta);
+          const skew = tick - ema;
+
+          const swapZfo =
+            phase.swap === "rebal" ? rebalSwapZfo(skew) : toxicSwapZfo(skew);
+
+          cumS += base;
+          cumT += skew !== 0 ? fee(tick, ema, pressure, swapZfo, base, prem) : base;
+
+          series.tick.push(tick);
+          series.ema.push(ema);
+          series.pressure.push(pressure);
+          series.skew.push(skew);
+          series.cumStatic.push(cumS);
+          series.cumAesfToxic.push(cumT);
+        }
+      }
+      return series;
+    }
+
+    function formatCum(v) {
+      return (v / 1e4).toFixed(2) + " fee×vol units";
+    }
+
+    function setButtonsDisabled(d) {
+      document.getElementById("btnToxic").disabled = d;
+      document.getElementById("btnRevert").disabled = d;
+    }
+
+    function playSeries(series, captions) {
+      chartSeries = series;
+      let i = 0;
+      setButtonsDisabled(true);
+      const n = series.tick.length;
+
+      function frame() {
+        if (i >= n) {
+          setButtonsDisabled(false);
+          document.getElementById("sumStatic").textContent = formatCum(series.cumStatic[n - 1]);
+          document.getElementById("sumAesf").textContent = formatCum(series.cumAesfToxic[n - 1]);
+          const diff = series.cumAesfToxic[n - 1] - series.cumStatic[n - 1];
+          document.getElementById("storyLead").innerHTML =
+            diff > 0
+              ? `<strong>After:</strong> on the same toxic-heavy path, AESF-H collected <strong>${formatCum(diff)}</strong> more in swap fees than a flat pool — by charging more when trades worsened skew. That is fee policy, not guaranteed LP profit.`
+              : "Scenario complete. Compare the gray vs red fee lines.";
+          return;
+        }
+
+        if (captions && captions[i]) {
+          document.getElementById("storyLead").textContent = captions[i];
+        }
+
+        drawChart(series, i);
+        const t = series.tick[i];
+        const e = Math.round(series.ema[i]);
+        const pr = series.pressure ? series.pressure[i] : 0;
+        document.getElementById("pressure").value = pr;
+        setSliders(t, e, pr, true);
+        updateLpTrack(t, e, LP_CENTER, LP_WIDTH);
+        render(t, e, pr);
+
+        i++;
+        animTimer = setTimeout(frame, 70);
+      }
+      clearTimeout(animTimer);
+      frame();
+    }
+
+    document.getElementById("btnToxic").addEventListener("click", () => {
+      document.getElementById("pressure").value = 0;
+      const series = simulateSeries([
+        { steps: 35, delta: 3, swap: "toxic" },
+      ]);
+      const caps = [];
+      caps[5] = "Traders keep buying — price drifts up. Your LP band (green) is left behind.";
+      caps[20] = "Skew grows: price is far above where the pool ‘normally’ sits (EMA).";
+      caps[32] = "Red line (AESF) pulls ahead: toxic-direction swaps pay higher fees than flat 0.08%.";
+      playSeries(series, caps);
     });
 
-    document.querySelectorAll("input").forEach((el) => el.addEventListener("input", render));
-    window.addEventListener("resize", () => render());
+    document.getElementById("btnRevert").addEventListener("click", () => {
+      const startTick = chartSeries ? chartSeries.tick[chartSeries.tick.length - 1] : 80;
+      let tick = startTick;
+      let ema = chartSeries ? chartSeries.ema[chartSeries.ema.length - 1] : 40;
+      let pressure = 0;
+      const { base, prem } = getConfig();
+      const extra = { tick: [], ema: [], pressure: [], skew: [], cumStatic: [], cumAesfToxic: [] };
+      let cumS = chartSeries ? chartSeries.cumStatic[chartSeries.cumStatic.length - 1] : 0;
+      let cumT = chartSeries ? chartSeries.cumAesfToxic[chartSeries.cumAesfToxic.length - 1] : 0;
+
+      for (let i = 0; i < 20; i++) {
+        tick = Math.max(TICK_MIN, tick - 2);
+        ema = stepEma(ema, tick);
+        pressure = stepPressure(pressure, -2);
+        const skew = tick - ema;
+        const rebalZfo = rebalSwapZfo(skew);
+        cumS += base;
+        cumT += skew ? fee(tick, ema, pressure, rebalZfo, base, prem) : base;
+        extra.tick.push(tick);
+        extra.ema.push(ema);
+        extra.pressure.push(pressure);
+        extra.skew.push(skew);
+        extra.cumStatic.push(cumS);
+        extra.cumAesfToxic.push(cumT);
+      }
+
+      const merged = chartSeries
+        ? {
+            tick: chartSeries.tick.concat(extra.tick),
+            ema: chartSeries.ema.concat(extra.ema),
+            pressure: chartSeries.pressure.concat(extra.pressure),
+            skew: chartSeries.skew.concat(extra.skew),
+            cumStatic: chartSeries.cumStatic.concat(extra.cumStatic),
+            cumAesfToxic: chartSeries.cumAesfToxic.concat(extra.cumAesfToxic),
+          }
+        : extra;
+
+      const off = chartSeries ? chartSeries.tick.length : 0;
+      const caps = [];
+      caps[off + 8] = "Rebalancing trades pull price back toward EMA — AESF charges less on that direction.";
+      playSeries(merged, caps);
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      clearTimeout(animTimer);
+      chartSeries = null;
+      setButtonsDisabled(false);
+      document.getElementById("tick").value = 0;
+      document.getElementById("ema").value = 0;
+      document.getElementById("pressure").value = 0;
+      document.getElementById("sumStatic").textContent = "—";
+      document.getElementById("sumAesf").textContent = "—";
+      document.getElementById("storyLead").textContent =
+        "Press play: you deposit around the current price (green band). Traders arrive. See fees collected on toxic flow with a normal pool vs with AESF-H.";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      updateLpTrack(0, 0, LP_CENTER, LP_WIDTH);
+      render();
+    });
+
+    document.getElementById("configToggle").addEventListener("click", () => {
+      document.getElementById("configPanel").classList.toggle("open");
+    });
+
+    document.querySelectorAll("input").forEach((el) => el.addEventListener("input", () => {
+      if (!animTimer) render();
+    }));
+
+    window.addEventListener("resize", () => {
+      if (chartSeries) drawChart(chartSeries, chartSeries.tick.length - 1);
+      render();
+    });
+
+    updateLpTrack(0, 0, LP_CENTER, LP_WIDTH);
     render();
   </script>
 </body>
